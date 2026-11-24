@@ -48,7 +48,8 @@ class RequestRejected(WireProtocolError):
     """An actual protocol rejection of this exact request, not an execution result."""
 
 
-def check_wire_protocol(ready: ReadyFrame, expected_profile: str | None = None) -> None:
+def check_wire_protocol(ready: ReadyFrame, expected_profile: str | None = None,
+                        expected_profile_id: str | None = None) -> None:
     """Reject before serializing any candidate source."""
     if ready.protocol != WIRE_PROTOCOL:
         raise WireProtocolError(
@@ -58,7 +59,11 @@ def check_wire_protocol(ready: ReadyFrame, expected_profile: str | None = None) 
         raise WireProtocolError("unavailable/incompatible_protocol: missing startup identity")
     if not NOTEBOOK_FEATURES.issubset(ready.features):
         raise WireProtocolError("unavailable/incompatible_protocol: missing notebook features")
+    if len(ready.features) != len(set(ready.features)):
+        raise WireProtocolError("unavailable/incompatible_protocol: duplicate notebook features")
     if ready.realization_profile is None:
         raise WireProtocolError("unavailable/incompatible_protocol: missing frozen profile")
     if expected_profile is not None and ready.realization_profile.sha256 != expected_profile:
         raise WireProtocolError("unavailable/incompatible_protocol: realization profile mismatch")
+    if expected_profile_id is not None and ready.realization_profile.id != expected_profile_id:
+        raise WireProtocolError("unavailable/incompatible_protocol: realization profile identity mismatch")

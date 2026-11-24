@@ -100,6 +100,37 @@ def test_v2_rejects_legacy_ready() -> None:
         }))
 
 
+def test_frozen_profile_checks_identity_and_digest_without_restricting_new_features() -> None:
+    expected = WorkerClient._configured_profile({}, session_mode="language")
+    assert expected.id == "all"
+    ready = ReadyFrame.model_validate({
+        "op": "ready", "protocol": WIRE_PROTOCOL, "lean": "4.33.0", "pid": 1,
+        "snapshot": "0", "release": "identity-control", "worker_nonce": "identity-control",
+        "realization_profile": expected.model_dump(), "features": [*_NOTEBOOK_FEATURES, "future/1"],
+    })
+    check_wire_protocol(ready, expected.sha256, expected.id)
+    wrong = ready.model_copy(update={"realization_profile": expected.model_copy(update={"id": "other-owner"})})
+    with pytest.raises(WireProtocolError, match="profile identity"):
+        check_wire_protocol(wrong, expected.sha256, expected.id)
+    duplicate = ready.model_copy(update={"features": [*ready.features, _NOTEBOOK_FEATURES[0]]})
+    with pytest.raises(WireProtocolError, match="duplicate notebook features"):
+        check_wire_protocol(duplicate, expected.sha256, expected.id)
+
+
+def test_language_profile_uses_independently_configured_original_identity(tmp_path: Path) -> None:
+    import json
+    profile = {"format": "cas-realization-profile/1", "id": "selected-profile", "default": "all", "rules": []}
+    (tmp_path / "selected.json").write_text(json.dumps(profile))
+    configured = {"CAS_REALIZATION_PROFILE": "selected.json"}
+    expected = WorkerClient._configured_profile(configured, tmp_path, session_mode="language")
+    assert expected.id == profile["id"]
+    assert expected.sha256 == WorkerClient._expected_profile(configured, tmp_path)
+    explicit = {**configured, "NBDSL_REALIZATION_PROFILE_SHA256": expected.sha256}
+    assert WorkerClient._configured_profile(explicit, tmp_path) == expected
+    with pytest.raises(WireProtocolError, match="configured profile identity mismatch"):
+        WorkerClient._configured_profile({**configured, "NBDSL_REALIZATION_PROFILE_ID": "other"}, tmp_path)
+
+
 @pytest.mark.parametrize("missing", _NOTEBOOK_FEATURES)
 def test_v2_rejects_missing_notebook_feature(missing: str) -> None:
     """Version agreement alone never grants the eight notebook capabilities."""

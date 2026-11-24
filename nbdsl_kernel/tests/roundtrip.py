@@ -305,13 +305,12 @@ def _run(w: Worker) -> None:
     assert rep["status"] == "error", rep
     print("ok: registry mutation in a failed cell rolled back with it")
 
-    # --- is_complete (fixed inert lexical classification) --------------------
+    # --- is_complete (fixed native syntax without user parser callbacks) --------------------
     for code, expected in [
         ("def foo : Nat := 4", "complete"),
         ("def foo : Nat :=", "incomplete"),
-        # Arbitrary parser extensions are not executed by completeness.
-        ("example : True := by", "unknown"),
-        ("def ( := )", "unknown"),
+        ("example : True := by", "complete"),
+        ("def ( := )", "invalid"),
     ]:
         rep = w.request("is_complete", code=code)
         assert rep["status"] == "ok" and rep["result"] == expected, (code, rep)

@@ -5,12 +5,15 @@ These checks do not claim native worker, engine, or notebook lifecycle acceptanc
 
 from __future__ import annotations
 
+import asyncio
 import os
 import unittest
 from collections import deque
-from typing import cast
+from types import SimpleNamespace
+from typing import Literal, cast
 
 from nbdsl_kernel.protocol import CancelReply, CommitStatusReply, InspectOk
+from nbdsl_kernel import handlers
 from nbdsl_kernel.worker import (
     WorkerClient, WorkerDied, WorkerInterrupted, WorkerUnavailable, WireProtocolError,
 )
@@ -247,6 +250,29 @@ class RequestControls(unittest.TestCase):
             client.complete("new buffer", 1)
         self.assertEqual(len(client.sent), 1)
 
+    def test_malformed_query_reply_disables_later_source_transmission(self) -> None:
+        for operation, fields in (
+            ("complete", {"status": "ok", "matches": [3], "cursor_start": 0, "cursor_end": 0}),
+            ("inspect", {"status": "ok", "found": None}),
+            ("is_complete", {"status": "ok", "result": "executed"}),
+        ):
+            with self.subTest(operation=operation):
+                client = ControlledClient([response("r1", **fields)])
+                with self.assertRaises(WireProtocolError) as failed:
+                    if operation == "complete":
+                        client.complete("candidate buffer", 1)
+                    elif operation == "inspect":
+                        client.inspect("candidate buffer", 1)
+                    else:
+                        client.is_complete("candidate buffer")
+                self.assertEqual(failed.exception.request_id, "r1")
+                self.assertFalse(failed.exception.indeterminate)
+                self.assertFalse(client._protocol_ok)
+                self.assertEqual(client.uncertain_executions, ())
+                with self.assertRaises(WireProtocolError):
+                    client.execute("must not be transmitted")
+                self.assertEqual([frame["op"] for frame in client.sent], [operation])
+
     def test_every_receipt_keeps_frozen_profile(self) -> None:
         for operation in ("execute", "cancel", "commit_status"):
             with self.subTest(operation=operation):
@@ -377,6 +403,47 @@ class RequestControls(unittest.TestCase):
         self.assertEqual(result["commit"], receipt())
         self.assertEqual(client.sent[0]["mode"], "cooperative")
         self.assertNotIn("code", client.sent[0])
+
+    def test_inspection_preserves_exact_retained_metadata(self) -> None:
+        metadata = {
+            "binding": {"session": "source-session", "serial": 7},
+            "source": {
+                "context": [{"id": {"session": "source-session", "serial": 7},
+                             "name": "P", "type": 1, "value": 2}],
+                "categories": [{"limit": {"presentation": 3, "diagram": 4,
+                                           "interface": {"presentation": 5}}}],
+                "nativeExpressions": {"nodes": [], "roots": []},
+            },
+            "runtime": {"reference": {"value": {"worker": NONCE, "serial": 9}}},
+        }
+        client = ControlledClient([response("r1", status="ok", found=True, name="P",
+                                           type="selected product", details=metadata)])
+        result = client.inspect("P", 1)
+        self.assertIsInstance(result, InspectOk)
+        self.assertEqual(result.details, metadata)
+        self.assertEqual([frame["op"] for frame in client.sent], ["inspect"])
+        client.replies = cast(FrameReader, ReplyTrace([
+            response("r2", status="ok", found=True, name="P", type="selected product",
+                     details=metadata)]))
+        kernel = SimpleNamespace(worker=client, _init_error=None)
+        published = asyncio.run(handlers.do_inspect(kernel, "P", 1))
+        self.assertEqual(published["metadata"], metadata)
+        self.assertEqual(published["data"]["application/vnd.cas.binding+json"], metadata)
+        self.assertTrue(published["data"]["text/plain"].startswith("P : selected product"))
+        self.assertEqual([frame["op"] for frame in client.sent], ["inspect", "inspect"])
+
+    def test_native_mode_cannot_claim_a_language_realization_profile(self) -> None:
+        native = WorkerClient._expected_profile({}, session_mode="native")
+        self.assertEqual(native, "462d18e203dd2d1765436c2af465f65928f4a0e621a4c8b55c68d7d29b0f2a74")
+        self.assertNotEqual(native, WorkerClient._expected_profile({}, session_mode="language"))
+        for configured in ({"CAS_REALIZATION_PROFILE": "actual-language-profile.json"},
+                           {"NBDSL_REALIZATION_PROFILE_SHA256": PROFILE},
+                           {"NBDSL_REALIZATION_PROFILE_ID": "all"}):
+            with self.subTest(configured=configured), self.assertRaises(WireProtocolError):
+                WorkerClient._expected_profile(configured, session_mode="native")
+        with self.assertRaises(WireProtocolError):
+            WorkerClient("/unused-control-project",
+                         session_mode=cast(Literal["native", "language"], "fallback"))
 
 
 if __name__ == "__main__":

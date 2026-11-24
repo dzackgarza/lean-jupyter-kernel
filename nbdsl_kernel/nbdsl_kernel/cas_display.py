@@ -73,6 +73,38 @@ def _binding_text(binding: dict[str, Any]) -> str:
     return head + " (retained native value; not materialized for display)"
 
 
+def _source_qualifications(binding: dict[str, Any]) -> list[str]:
+    """Use only original declarations and selections prepared by the source owner."""
+    lines = []
+    expression = binding.get("sourceExpression")
+    if isinstance(expression, str) and expression:
+        lines.append("Source: " + expression)
+    context = [_record(item) for item in _array(_record(binding.get("source")).get("context"))]
+    for item in _array(binding.get("qualifications")):
+        declaration = _record(item)
+        name = declaration.get("name")
+        typ = declaration.get("type")
+        if not isinstance(name, str) or not isinstance(typ, str):
+            continue
+        index = declaration.get("index")
+        if sum(entry.get("name") == name for entry in context) > 1 and type(index) is int:
+            name += f" (declaration {index + 1})"
+        text = f"{name} : {typ}"
+        value = declaration.get("value")
+        if isinstance(value, str):
+            text += " := " + value
+        lines.append("With " + text)
+        for selection in _array(declaration.get("selectedTerms")):
+            selected = _record(selection)
+            if isinstance(selected.get("role"), str) and isinstance(selected.get("expression"), str):
+                lines.append(f"  {selected['role']}: {selected['expression']}")
+    for item in _array(binding.get("selectedTerms")):
+        selected = _record(item)
+        if isinstance(selected.get("role"), str) and isinstance(selected.get("expression"), str):
+            lines.append(f"Selected {selected['role']}: {selected['expression']}")
+    return lines
+
+
 def render_committed(data: dict[str, object], metadata: dict[str, object]) -> dict[str, object]:
     """Add useful data/LaTeX to one already committed event; never emit separately."""
     definitions = [_record(item) for item in _array(metadata.get("cas_definitions"))]
@@ -80,7 +112,8 @@ def render_committed(data: dict[str, object], metadata: dict[str, object]) -> di
         return data
     output = dict(data)
     original = str(output["text/plain"])
-    rendered = "\n".join(_binding_text(item) for item in definitions)
+    rendered = "\n".join("\n".join([_binding_text(item), *_source_qualifications(item)])
+                         for item in definitions)
     output["text/plain"] = rendered if original == "holds" else original + "\n" + rendered
     # Keep all selected context, evidence, and provenance intact alongside the
     # rendered text. Native values and unknown encodings are not evaluated.
@@ -91,9 +124,13 @@ def render_committed(data: dict[str, object], metadata: dict[str, object]) -> di
         if scalar is not None and "text/latex" not in output:
             name = _latex_text(str(definition["name"]))
             typ = _latex_text(str(definition["type"]))
-            output["text/latex"] = (
-                r"$\text{" + name + r"} : \text{" + typ + r"} = " + scalar[1] + "$"
-            )
+            formula = r"\text{" + name + r"} : \text{" + typ + r"} = " + scalar[1]
+            qualifications = _source_qualifications(definition)
+            if qualifications:
+                formula = (r"\begin{gathered}" + formula
+                           + "".join(r"\\\text{" + _latex_text(line) + "}"
+                                     for line in qualifications) + r"\end{gathered}")
+            output["text/latex"] = "$" + formula + "$"
     return output
 
 

@@ -301,22 +301,37 @@ class SessionRequests(ABC):
     def complete(self, code: str, cursor: int,
                  snapshot: int | None = None) -> CompleteOk | WorkerError:
         serial = self._serial(self.snapshot if snapshot is None else snapshot)
-        return COMPLETE_REPLY.validate_python(self._request(
+        raw = self._request(
             "complete", {"mode": "environment", "snapshot": serial,
-                         "code": code, "cursor": cursor}, timeout=30))
+                         "code": code, "cursor": cursor}, timeout=30)
+        try:
+            return COMPLETE_REPLY.validate_python(raw)
+        except ValidationError as error:
+            raise self._protocol_failure("malformed completion observation",
+                                         request_id=str(raw["request_id"])) from error
 
     def inspect(self, code: str, cursor: int, detail_level: int = 0,
                 snapshot: int | None = None) -> InspectOk | WorkerError:
         serial = self._serial(self.snapshot if snapshot is None else snapshot)
-        return INSPECT_REPLY.validate_python(self._request(
+        raw = self._request(
             "inspect", {"mode": "environment", "snapshot": serial,
-                        "code": code, "cursor": cursor, "detail_level": detail_level}, timeout=30))
+                        "code": code, "cursor": cursor, "detail_level": detail_level}, timeout=30)
+        try:
+            return INSPECT_REPLY.validate_python(raw)
+        except ValidationError as error:
+            raise self._protocol_failure("malformed inspection observation",
+                                         request_id=str(raw["request_id"])) from error
 
     def is_complete(self, code: str,
                     snapshot: int | None = None) -> IsCompleteOk | WorkerError:
         serial = self._serial(self.snapshot if snapshot is None else snapshot)
-        return IS_COMPLETE_REPLY.validate_python(self._request(
-            "is_complete", {"mode": "syntax", "snapshot": serial, "code": code}, timeout=30))
+        raw = self._request(
+            "is_complete", {"mode": "syntax", "snapshot": serial, "code": code}, timeout=30)
+        try:
+            return IS_COMPLETE_REPLY.validate_python(raw)
+        except ValidationError as error:
+            raise self._protocol_failure("malformed syntax observation",
+                                         request_id=str(raw["request_id"])) from error
 
     def cancel(self, target: str, mode: Literal["cooperative", "force"] = "cooperative", *,
                timeout: float = REPLY_TIMEOUT) -> CancelReply:

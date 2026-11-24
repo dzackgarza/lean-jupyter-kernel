@@ -11,12 +11,12 @@ import threading
 from collections.abc import Callable
 from contextlib import ExitStack, suppress
 from pathlib import Path
-from typing import IO
+from typing import IO, Literal
 
 import psutil
 from pydantic import ValidationError
 
-from ..protocol import SESSION_POLICY, WIRE_PROTOCOL, ReadyFrame
+from ..protocol import SESSION_POLICY, WIRE_PROTOCOL, FrozenProfile, ReadyFrame
 from .errors import (
     READY_TIMEOUT,
     WorkerDied,
@@ -28,13 +28,25 @@ from .resolve import find_worker_exe, lake_env
 from .requests import SessionRequests
 
 
+# Worker.NativeSession owns this fixed, provider-free native command profile.
+_NATIVE_PROFILE = (
+    '{"execution":"native-command-state","format":"native-command-profile/1",'
+    '"id":"lean-native-command","provider_realizations":[]}'
+)
+
+
 class WorkerClient(SessionRequests):
     """One negotiated process. Snapshots are scoped to its fresh nonce."""
 
     def __init__(self, project_root: str | Path,
                  prelude: str = "NbDsl.Notebook",
-                 on_stream: Callable[[str, str], None] | None = None) -> None:
+                 on_stream: Callable[[str, str], None] | None = None, *,
+                 session_mode: Literal["native", "language"] | None = None) -> None:
         super().__init__()
+        mode = session_mode if session_mode is not None else os.environ.get("NBDSL_SESSION_MODE", "native")
+        if mode not in {"native", "language"}:
+            raise WireProtocolError("unavailable/incompatible_protocol: invalid configured session mode")
+        self._session_mode: Literal["native", "language"] = "native" if mode == "native" else "language"
         self.project_root = Path(project_root)
         self.prelude = prelude
         self.on_stream: Callable[[str, str], None] = \
@@ -50,6 +62,10 @@ class WorkerClient(SessionRequests):
         self.worker_pid: int | None = None
         self._seen_nonces: set[str] = set()
 
+    @property
+    def session_mode(self) -> Literal["native", "language"]:
+        return self._session_mode
+
     def require_session(self) -> None:
         if not self.running():
             raise WorkerDied("unavailable/worker_absent")
@@ -57,13 +73,35 @@ class WorkerClient(SessionRequests):
             raise WireProtocolError("unavailable/incompatible_protocol: no acknowledged session")
 
     @staticmethod
-    def _expected_profile(env: dict[str, str], project_root: Path = Path.cwd()) -> str:
+    def _configured_profile(env: dict[str, str], project_root: Path = Path.cwd(), *,
+                            session_mode: Literal["native", "language"] = "language") -> FrozenProfile:
         """Normalize the configured availability sets, without selecting any operation."""
         explicit = env.get("NBDSL_REALIZATION_PROFILE_SHA256")
+        if session_mode == "native":
+            native = hashlib.sha256(_NATIVE_PROFILE.encode("utf-8")).hexdigest()
+            if "CAS_REALIZATION_PROFILE" in env:
+                raise WireProtocolError("unavailable/incompatible_protocol: a CAS profile requires language mode")
+            if explicit is not None and explicit != native:
+                raise WireProtocolError("unavailable/incompatible_protocol: native profile mismatch")
+            if env.get("NBDSL_REALIZATION_PROFILE_ID", "lean-native-command") != "lean-native-command":
+                raise WireProtocolError("unavailable/incompatible_protocol: native profile identity mismatch")
+            return FrozenProfile(id="lean-native-command", sha256=native)
+        if session_mode != "language":
+            raise WireProtocolError("unavailable/incompatible_protocol: invalid configured session mode")
         if explicit is not None:
             if len(explicit) != 64 or any(c not in "0123456789abcdef" for c in explicit):
                 raise WireProtocolError("unavailable/incompatible_protocol: invalid configured profile hash")
-            return explicit
+            identity = env.get("NBDSL_REALIZATION_PROFILE_ID")
+            if identity is None:
+                path = env.get("CAS_REALIZATION_PROFILE")
+                if path is None:
+                    identity = "all"
+                else:
+                    with (project_root / path).open(encoding="utf-8") as stream:
+                        identity = json.load(stream).get("id")
+            if not isinstance(identity, str) or not identity:
+                raise WireProtocolError("unavailable/incompatible_protocol: invalid configured profile identity")
+            return FrozenProfile(id=identity, sha256=explicit)
         def compact(value: object) -> str:
             return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         path = env.get("CAS_REALIZATION_PROFILE")
@@ -86,7 +124,18 @@ class WorkerClient(SessionRequests):
                 if derivations["mode"] == "only":
                     derivations["ids"].sort(key=compact)
             normalized["rules"].sort(key=lambda rule: compact(rule["target"]))
-        return hashlib.sha256(compact(normalized).encode()).hexdigest()
+        normalized_identity = normalized.get("id")
+        if not isinstance(normalized_identity, str) or not normalized_identity:
+            raise WireProtocolError("unavailable/incompatible_protocol: invalid configured profile identity")
+        if env.get("NBDSL_REALIZATION_PROFILE_ID", normalized_identity) != normalized_identity:
+            raise WireProtocolError("unavailable/incompatible_protocol: configured profile identity mismatch")
+        return FrozenProfile(id=normalized_identity, sha256=hashlib.sha256(compact(normalized).encode()).hexdigest())
+
+    @staticmethod
+    def _expected_profile(env: dict[str, str], project_root: Path = Path.cwd(), *,
+                          session_mode: Literal["native", "language"] = "language") -> str:
+        """Retain the existing digest API while startup checks both frozen fields."""
+        return WorkerClient._configured_profile(env, project_root, session_mode=session_mode).sha256
 
     def _maybe_sandbox(self, cmd: list[str], worker_exe: Path) -> list[str]:
         """NBDSL_SANDBOX=1: run the worker under bubblewrap — project and
@@ -165,6 +214,7 @@ class WorkerClient(SessionRequests):
                 and self._reply_pipe is None)
         worker_exe = self._worker_exe().resolve()
         env = lake_env(self.project_root)
+        expected_profile = self._configured_profile(env, self.project_root, session_mode=self.session_mode)
         with ExitStack() as cleanup:
             req_r_fd, req_w_fd = os.pipe()
             rep_r_fd, rep_w_fd = os.pipe()
@@ -177,6 +227,7 @@ class WorkerClient(SessionRequests):
                 "--req-fd", str(req_r.fileno()),
                 "--rep-fd", str(rep_w.fileno()),
                 "--prelude-module", self.prelude,
+                "--session-mode", self.session_mode,
             ]
             proc = subprocess.Popen(
                 self._maybe_sandbox(cmd, worker_exe),
@@ -215,7 +266,7 @@ class WorkerClient(SessionRequests):
                 raise WorkerDied(
                     f"worker ready PID {ready.pid} does not match owned "
                     f"process {proc.pid}")
-            check_wire_protocol(ready, self._expected_profile(env, self.project_root))
+            check_wire_protocol(ready, expected_profile.sha256, expected_profile.id)
             assert ready.worker_nonce is not None and ready.realization_profile is not None
             if ready.worker_nonce in self._seen_nonces:
                 raise WireProtocolError("unavailable/incompatible_protocol: reused worker nonce")

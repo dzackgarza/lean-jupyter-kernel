@@ -87,6 +87,11 @@ Cursor positions and columns are Unicode code points; lines are 1-based,
 columns 0-based. An absent or incompatible worker yields an unavailable
 reply, rather than being bootstrapped by a query.
 
+The client validates each operation's reply before exposing the observation.
+A malformed query reply invalidates the negotiated session and prevents any
+later source transmission. It does not assert that an execution occurred or
+that a pending execution was cancelled.
+
 ## Other operations
 
 `describe` returns protocol, current committed snapshot and frozen profile.

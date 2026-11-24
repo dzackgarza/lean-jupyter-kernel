@@ -24,6 +24,23 @@ structure Receipt where
   outputBatchId : String
   resultRefs : Array String
 
+/-- A transport reference to the actual commit stored in this native Environment.
+The transport admission ledger never stores a second receipt or result payload. -/
+structure CommittedReceipt where
+  snapshot : Nat
+  receipt : Receipt
+
+private initialize receipts : EnvExtension (Std.HashMap String CommittedReceipt) ←
+  registerEnvExtension (pure {})
+
+def recordCommit (environment : Environment) (requestId : String) (snapshot : Nat)
+    (receipt : Receipt) : Environment :=
+  receipts.setState environment
+    ((receipts.getState environment).insert requestId { snapshot, receipt })
+
+def committed? (environment : Environment) (requestId : String) : Option CommittedReceipt :=
+  (receipts.getState environment)[requestId]?
+
 structure Observation where
   name : String
   type : String
@@ -60,7 +77,9 @@ def drainFailure : IO (Option Failure) :=
 /-- The callbacks retain only an active transaction. After settlement, the owning
 implementation must drop its staged payloads; its resource cleanup may still drain. -/
 structure Active where
-  prepare : Array Worker.Output → CommandElabM Unit
+  /-- Freeze the complete display/observation delta before the final publication gate.
+  This is part of explicit execution and never an observation callback. -/
+  prepare : Array Worker.Output → CommandElabM Unit := fun _ => pure ()
   commit : CommandElabM Receipt
   cancel : BaseIO Unit
   force : IO (Array String)
@@ -68,6 +87,8 @@ structure Active where
 
 structure Plugin where
   startup : CommandElabM (Profile × String)
+  /-- Allocate short transaction coordination only. The worker attaches the returned
+  handle under its cancellation gate before any source/provider work begins. -/
   begin : CommandElabM Active
   close : CommandElabM Unit
 

@@ -112,7 +112,7 @@ async def do_inspect(
             "status": "ok",
             "found": True,
             "data": {"text/plain": rep.hover, "text/markdown": rep.hover},
-            "metadata": {},
+            "metadata": rep.details or {},
         }
     text = f"{rep.name} : {rep.type_}"
     if rep.doc:
@@ -121,5 +121,5 @@ async def do_inspect(
         "status": "ok",
         "found": True,
         "data": render_inspection(text, rep.details) if rep.details else {"text/plain": text},
-        "metadata": {},
+        "metadata": rep.details or {},
     }

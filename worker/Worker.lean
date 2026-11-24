@@ -16,6 +16,7 @@ import Worker.Frontend
 import Worker.Query
 import Worker.Output
 import Worker.Cell
+import Worker.NativeSession
 import Worker.ReleaseInfo
 
 open Worker.Protocol
@@ -28,6 +29,7 @@ structure WorkerArgs where
   repFd : Nat
   /-- Module elaborated once at startup as the fixed notebook prelude. -/
   preludeModule : Lean.Name := `Init
+  sessionMode : String := "native"
 
 def parseWorkerArgs (argv : List String) : Except String WorkerArgs := do
   let rec go : List String → WorkerArgs → Except String WorkerArgs
@@ -42,10 +44,13 @@ def parseWorkerArgs (argv : List String) : Except String WorkerArgs := do
         | none => .error s!"--rep-fd expects a number, got {n}"
     | "--prelude-module" :: m :: rest, acc =>
         go rest { acc with preludeModule := m.toName }
+    | "--session-mode" :: mode :: rest, acc =>
+        if mode == "native" || mode == "language" then go rest { acc with sessionMode := mode }
+        else .error "--session-mode must be native or language"
     | arg :: _, _ => .error s!"unknown argument {arg}"
   let parsed ← go argv { reqFd := 0, repFd := 0 }
   if parsed.reqFd == 0 || parsed.repFd == 0 then
-    .error "usage: nbdsl_worker --req-fd N --rep-fd M [--prelude-module Mod]"
+    .error "usage: nbdsl_worker --req-fd N --rep-fd M [--prelude-module Mod] [--session-mode native|language]"
   else
     .ok parsed
 
@@ -55,15 +60,15 @@ structure Snapshot where
   parent? : Option Nat
   cmdState : Lean.Elab.Command.State
   cellId : String
-  requestId : Option String := none
-  receipt : Option Cell.Receipt := none
 
 structure Session where
   snapshots : Array Snapshot
   current : Nat
   nonce : String
   profile : Cell.Profile
-  plugin : Option Cell.Plugin
+  /-- Frozen native syntax tables, captured before the selected prelude is imported. -/
+  syntaxEnvironment : Lean.Environment
+  plugin : Cell.Plugin
 
 private structure Pending where
   token : IO.CancelToken
@@ -129,20 +134,17 @@ def sorryJson (s : Frontend.Sorry) : Json :=
 
 
 private def visibleReceipt (session : Session) (snapshot : Nat) (target : String) :
-    Option (Nat × Cell.Receipt) := Id.run do
-  let mut next := some snapshot
-  for _ in [:session.snapshots.size] do
-    let some id := next | return none
-    let some snap := session.snapshots[id]? | return none
-    if snap.requestId == some target then
-      if let some receipt := snap.receipt then return some (id, receipt)
-    next := snap.parent?
-  return none
+    Option (Nat × Cell.Receipt) := do
+  let selected ← session.snapshots[snapshot]?
+  let committed ← Cell.committed? selected.cmdState.env target
+  return (committed.snapshot, committed.receipt)
 
 private def committedReceipt (session : Session) (target : String) :
-    Option (Nat × Cell.Receipt) := do
-  let snap ← session.snapshots.find? (·.requestId == some target)
-  return (snap.id, ← snap.receipt)
+    Option (Nat × Cell.Receipt) := Id.run do
+  for snapshot in session.snapshots do
+    if let some committed := Cell.committed? snapshot.cmdState.env target then
+      return some (committed.snapshot, committed.receipt)
+  return none
 
 private def failedExecution (session : Session) (rid : String) (parent : Nat)
     (status : String) (reason : Option String := none) (diagnostics : Array Json := #[]) :
@@ -152,6 +154,16 @@ private def failedExecution (session : Session) (rid : String) (parent : Nat)
     ("outputs", .arr #[]), ("diagnostics", .arr diagnostics)] ++
     reason.toList.flatMap (fun value => [("reason", toJson value), ("message", toJson value),
       ("stratum", "unavailable")])
+
+/-- Preserve an owner's original failure label without inspecting diagnostic text. -/
+private def withFailure (response : Json) (failure : Option Cell.Failure) : Json :=
+  match failure with
+  | none => response
+  | some failure =>
+    let response := response.setObjVal! "reason" (toJson failure.reason)
+    match failure.stratum with
+    | some stratum => response.setObjVal! "stratum" (toJson stratum)
+    | none => response
 
 private def finishPending (gate : Gate) (rid : String) (active : Option Cell.Active) :
     BaseIO Unit := do
@@ -177,9 +189,7 @@ private def outputJson (batch : String) (index : Nat) (output : Output) : Json :
     ("metadata", output.metadata), ("display_id", output.displayId?.elim .null .str)]
 
 private def validOutput (output : Output) : Bool :=
-  match (output.data.find? (·.1 == "text/plain")).map (·.2) with
-  | some (Json.str text) => !text.isEmpty
-  | _ => false
+  output.validate.isOk
 
 private def executePayload (req : Json) : Option (String × String × Nat) := do
   let names := headerFields ++ #["cell_id", "parent_snapshot", "session_policy", "code"]
@@ -211,17 +221,17 @@ private def execute (sessionRef : IO.Ref Session) (gate : Gate)
   try
     discard drainOutputs
     discard Cell.drainFailure
-    let (active, initial) ← match session.plugin with
-      | none => pure (none, parent.cmdState)
-      | some plugin => do
-        let (active, initial) ← Cell.run parent.cmdState fileName plugin.begin
-        activeRef.set (some active)
-        gate.atomically do
-          let updated : Pending := { pending with active := some active }
-          modify fun state => { state with pending := state.pending.insert rid updated }
-        pure (some active, initial)
+    let begun ← gate.atomically do
+      if ← pending.token.isSet then return none
+      let (active, initial) ← Cell.run parent.cmdState fileName session.plugin.begin
+      activeRef.set (some active)
+      let updated : Pending := { pending with active := some active }
+      modify fun state => { state with pending := state.pending.insert rid updated }
+      return some (active, initial)
+    let some (active, initial) := begun
+      | return failedExecution session rid parentId "cancelled"
     if ← pending.token.isSet then
-      if let some active := active then active.cancel
+      active.cancel
       return failedExecution session rid parentId "cancelled"
     let result ← Frontend.processCell initial code fileName (some pending.token)
     let outputs ← drainOutputs
@@ -229,25 +239,19 @@ private def execute (sessionRef : IO.Ref Session) (gate : Gate)
       return failedExecution session rid parentId "cancelled"
     let diags ← result.messages.mapM diagnosticJson
     if result.messages.any (·.severity matches .error) || !outputs.all validOutput then
-      if let some active := active then active.cancel
+      active.cancel
       let diagnostics := if outputs.all validOutput then diags.toArray else
         diags.toArray.push (obj [("severity", "error"), ("message", "invalid result MIME bundle"),
           ("start", obj [("line", toJson (1 : Nat)), ("column", toJson (0 : Nat))])])
       let failure ← Cell.drainFailure
       let response := failedExecution session rid parentId "error" none diagnostics
-      return match failure with
-        | none => response
-        | some failure =>
-          let response := response.setObjVal! "reason" (toJson failure.reason)
-          match failure.stratum with
-          | some stratum => response.setObjVal! "stratum" (toJson stratum)
-          | none => response
-    let preparedState ← match active with
-      | none => pure result.cmdState
-      | some handle => do
-        let (_, candidate) ← Cell.run result.cmdState fileName (handle.prepare outputs)
-          (some pending.token)
-        pure candidate
+      return withFailure response failure
+    let (_, preparedState) ← Cell.run result.cmdState fileName (active.prepare outputs)
+      (some pending.token)
+    let diags ← preparedState.messages.toList.mapM diagnosticJson
+    if preparedState.messages.hasErrors then
+      return withFailure (failedExecution session rid parentId "error" none diags.toArray)
+        (← Cell.drainFailure)
     -- The only commit/cancel linearization point. All source evaluation and
     -- output preparation above are outside the gate. The plugin's commit
     -- callback performs only the native transaction publication, never dispatch.
@@ -255,13 +259,9 @@ private def execute (sessionRef : IO.Ref Session) (gate : Gate)
       if ← pending.token.isSet then
         return failedExecution session rid parentId "cancelled"
       let id := session.snapshots.size
-      let (receipt, cmdState) ← match active with
-        | some handle => Cell.run preparedState fileName handle.commit
-        | none => pure (⟨s!"{session.nonce}:transaction:{id}",
-            s!"{session.nonce}:output:{id}", #[]⟩, preparedState)
-      let snapshot : Snapshot := {
-        id, parent? := some parentId, cmdState, cellId, requestId := some rid,
-        receipt := some receipt }
+      let (receipt, cmdState) ← Cell.run preparedState fileName active.commit
+      let cmdState := { cmdState with env := Cell.recordCommit cmdState.env rid id receipt }
+      let snapshot : Snapshot := { id, parent? := some parentId, cmdState, cellId }
       sessionRef.set { session with snapshots := session.snapshots.push snapshot, current := id }
       modify fun state => { state with pending := state.pending.erase rid }
       return reply session.nonce rid [
@@ -275,7 +275,8 @@ private def execute (sessionRef : IO.Ref Session) (gate : Gate)
       return failedExecution session rid parentId "cancelled"
     let diagnostic := obj [("severity", "error"), ("message", toJson (toString error)),
       ("start", obj [("line", toJson (1 : Nat)), ("column", toJson (0 : Nat))])]
-    return failedExecution session rid parentId "error" none #[diagnostic]
+    return withFailure (failedExecution session rid parentId "error" none #[diagnostic])
+      (← Cell.drainFailure)
   finally
     discard drainOutputs
     discard Cell.drainFailure
@@ -335,7 +336,7 @@ private def query (session : Session) (rid op : String) (req : Json) : IO Json :
     | return reply session.nonce rid [("status", "unavailable"),
         ("reason", "snapshot_unavailable"), ("message", "snapshot_unavailable")]
   if op == "is_complete" then
-    return reply session.nonce rid [("status", "ok"), ("result", toJson (Frontend.classifyInput code))]
+    return reply session.nonce rid [("status", "ok"), ("result", toJson (Frontend.classifyInput session.syntaxEnvironment snapshot.cmdState.env code))]
   let .ok cursor := req.getObjValAs? Nat "cursor"
     | return protocolError session.nonce (some rid) "invalid_cursor"
   if cursor > code.length then return protocolError session.nonce (some rid) "invalid_cursor"
@@ -459,29 +460,38 @@ private partial def mainLoop (ch : Channel) (queue : Std.CloseableChannel.Sync J
   writeFrame ch (← handle session gate req)
   mainLoop ch queue session gate
 
-private def defaultProfile : IO Cell.Profile := do
-  let configuration := obj [("default", "all"), ("format", "cas-realization-profile/1"),
-    ("id", "all"), ("rules", .arr #[])]
-  let hash ← IO.Process.output { cmd := "sha256sum" } (some configuration.compress)
-  unless hash.exitCode == 0 do throw (IO.userError "cannot establish startup profile")
-  return ⟨"all", (hash.stdout.splitOn " ").head!⟩
-
-/-- Import and initialize the selected prelude before announcing readiness. -/
-unsafe def initSession (preludeModule : Lean.Name) : IO Session := do
+/-- Import the fixed prelude and start its explicitly selected actual owner. -/
+unsafe def initSession (preludeModule : Lean.Name) (sessionMode : String := "native") : IO Session := do
   Lean.initSearchPath (← Lean.findSysroot)
   Lean.enableInitializersExecution
-  let env ← Lean.importModules #[{ module := preludeModule }] {} (loadExts := true)
+  -- Capture builtin parser tables before the prelude adds any extensions.
+  -- No imported constants can be evaluated by a syntax observation.
+  let syntaxEnvironment ← Lean.mkEmptyEnvironment
+  let imports : Array Lean.Import := if sessionMode == "native" then
+    #[{ module := preludeModule }, { module := `Worker.NativeSession }]
+    else #[{ module := preludeModule }]
+  let env ← Lean.importModules imports {} (loadExts := true)
   let cmdState := Lean.Elab.Command.mkState env {} {}
   let cmdState := { cmdState with infoState.enabled := true }
-  let plugin ← Cell.plugin?
-  let ((profile, nonce), cmdState) ← match plugin with
-    | some plugin => Cell.run cmdState "<startup>" plugin.startup
-    | none =>
-      let nonce := (← IO.FS.readFile "/proc/sys/kernel/random/uuid").trimAscii.toString
-      pure ((← defaultProfile, nonce), cmdState)
+  let registered ← Cell.plugin?
+  let plugin ← if sessionMode == "native" then do
+      if registered.isSome then
+        throw (IO.userError "native mode cannot replace the prelude's registered language plugin")
+      if (← IO.getEnv "CAS_REALIZATION_PROFILE").isSome then
+        throw (IO.userError "native mode does not use a CAS realization profile")
+      pure NativeSession.plugin
+    else if sessionMode == "language" then
+      match registered with
+      | some plugin => pure plugin
+      | none => throw (IO.userError "language mode requires the prelude's registered notebook plugin")
+    else throw (IO.userError "unknown notebook session mode")
+  let ((profile, nonce), cmdState) ← Cell.run cmdState "<startup>" plugin.startup
+  unless !profile.id.isEmpty && profile.sha256.length == 64 &&
+      profile.sha256.toList.all (fun c => c.isDigit || ('a' ≤ c && c ≤ 'f')) do
+    throw (IO.userError "the notebook owner supplied an invalid frozen profile identity")
   if nonce.isEmpty then throw (IO.userError "empty worker nonce")
   let initial : Snapshot := { id := 0, parent? := none, cmdState, cellId := "<prelude>" }
-  return { snapshots := #[initial], current := 0, nonce, profile, plugin }
+  return { snapshots := #[initial], current := 0, nonce, profile, syntaxEnvironment, plugin }
 
 private partial def negotiate (ch : Channel) (nonce : String) : IO Bool := do
   let some req ← readFrame ch | return false
@@ -506,7 +516,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
       return 2
   | .ok args =>
       let ch ← openChannel args.reqFd args.repFd
-      let initial ← Worker.initSession args.preludeModule
+      let initial ← Worker.initSession args.preludeModule args.sessionMode
       let session ← IO.mkRef initial
       try
         writeFrame ch <| Json.mkObj [
@@ -523,7 +533,6 @@ unsafe def main (argv : List String) : IO UInt32 := do
         Worker.mainLoop ch queue session gate
         return 0
       finally
-        if let some plugin := initial.plugin then
-          let current ← session.get
-          if let some snapshot := current.snapshots[current.current]? then
-            discard <| Worker.Cell.run snapshot.cmdState "<shutdown>" plugin.close
+        let current ← session.get
+        if let some snapshot := current.snapshots[current.current]? then
+          discard <| Worker.Cell.run snapshot.cmdState "<shutdown>" initial.plugin.close

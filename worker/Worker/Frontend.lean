@@ -134,72 +134,76 @@ where
       endPos? := stx.getTailPos?.map ictx.fileMap.toPosition
       goal }
 
-/-- A conservative fixed lexical classifier. Unlike the environment parser, this
-does not run registered syntax parsers, macros, elaborators or user code. Balanced
-delimiters alone are not a proof of grammatical completeness. Unknown forms stay
-unknown rather than invoking a user-defined parser. -/
-def classifyInput (code : String) : String := Id.run do
-  let chars := code.toList.toArray
-  let mut i := 0
-  let mut stack : Array Char := #[]
-  let mut depth := 0
-  let mut lineComment := false
-  let mut quoted := false
-  let mut escaped := false
-  let mut visible := ""
-  while i < chars.size do
-    let c := chars[i]!
-    let next := chars[i+1]?
-    i := i+1
-    if lineComment then
-      if c == '\n' then
-        lineComment := false
-        visible := visible.push ' '
-    else if depth > 0 then
-      if c == '/' && next == some '-' then
-        depth := depth+1
-        i := i+1
-      else if c == '-' && next == some '/' then
-        depth := depth-1
-        i := i+1
-    else if quoted then
-      if escaped then escaped := false
-      else if c == '\\' then escaped := true
-      else if c == '"' then quoted := false
-    else if c == '-' && next == some '-' then
-      lineComment := true
-      i := i+1
-    else if c == '/' && next == some '-' then
-      depth := 1
-      i := i+1
-      visible := visible.push ' '
-    else if c == '"' then
-      quoted := true
-      visible := visible ++ " string_literal "
-    else if c == '(' || c == '[' || c == '{' then
-      stack := stack.push c
-      visible := visible.push c
-    else if c == ')' || c == ']' || c == '}' then
-      let expected := if c == ')' then '(' else if c == ']' then '[' else '{'
-      if stack.back? != some expected then return "invalid"
-      stack := stack.pop
-      visible := visible.push c
+/-- Native tokenization reads only token data, never category parsers. It handles
+Lean's character/raw/string literals, escaped identifiers and nested comments. -/
+private partial def lexicalState (nativeEnvironment environment : Environment)
+    (code : String) : String × Bool := Id.run do
+  let input := Parser.mkInputContext code "<syntax-observation>"
+  let context : Parser.ParserModuleContext := { env := environment, options := {} }
+  let tokens := Parser.getTokenTable environment
+  let nativeTokens := Parser.getTokenTable nativeEnvironment
+  let initial := Parser.whitespace.run input context tokens
+    { cache := Parser.initCacheForInput input.inputString }
+  if initial.hasError then
+    return (if input.atEnd initial.pos then "incomplete" else "invalid", false)
+  return visit input context tokens nativeTokens initial [] false false
+where
+  visit (input : Parser.InputContext) (context : Parser.ParserModuleContext)
+      (tokens nativeTokens : Parser.TokenTable) (state : Parser.ParserState)
+      (closing : List String) (seen extended : Bool) : String × Bool := Id.run do
+    if input.atEnd state.pos then
+      return (if !closing.isEmpty then "incomplete" else if seen then "unknown" else "complete",
+        extended)
+    let next := (Parser.tokenFn []).run input context tokens state
+    if next.hasError then
+      return (if input.atEnd next.pos then "incomplete" else "invalid", extended)
+    if next.pos == state.pos then return ("unknown", extended)
+    let mut closing := closing
+    let mut extended := extended
+    if let .atom _ token := next.stxStack.back then
+      extended := extended || (nativeTokens.find? token).isNone
+      match token with
+      | "(" => closing := ")" :: closing
+      | "[" => closing := "]" :: closing
+      | "{" => closing := "}" :: closing
+      | "⟨" => closing := "⟩" :: closing
+      | "⦃" => closing := "⦄" :: closing
+      | ")" | "]" | "}" | "⟩" | "⦄" =>
+          let expected :: rest := closing | return ("invalid", extended)
+          if token != expected then return ("invalid", extended)
+          closing := rest
+      | _ => pure ()
+    return visit input context tokens nativeTokens next closing true extended
+
+/-- The native grammar Environment is captured before importing the selected prelude.
+Only its immutable Lean parser tables are consulted. Current/user syntax contributes
+plain token data; forms requiring those extensions stay unknown without calling them. -/
+partial def classifyInput (nativeEnvironment environment : Environment) (code : String) : String :=
+  let (lexical, extended) := lexicalState nativeEnvironment environment code
+  if lexical != "unknown" then lexical
+  else if extended then "unknown"
+  else
+    let input := Parser.mkInputContext code "<syntax-observation>"
+    let endPos := input.fileMap.toPosition ⟨code.utf8ByteSize⟩
+    go input endPos nativeEnvironment {}
+where
+  go (input : Parser.InputContext) (endPos : Position) (nativeEnvironment : Environment)
+      (state : Parser.ModuleParserState) : String :=
+    let context : Parser.ParserModuleContext := { env := nativeEnvironment, options := {} }
+    let (command, next, messages) := Parser.parseCommand input context state {}
+    let errors := messages.toList.filter (·.severity matches .error)
+    if errors.isEmpty then
+      if Parser.isTerminalCommand command then "complete"
+      else go input endPos nativeEnvironment next
+    else if errors.all fun message => message.pos == endPos then
+      "incomplete"
     else
-      visible := visible.push c
-  if depth > 0 || quoted || !stack.isEmpty then return "incomplete"
-  let source := visible.trimAscii.toString
-  if source.isEmpty then return "complete"
-  if source.endsWith ":=" || source.endsWith "=>" then return "incomplete"
-  -- Only classify fixed, simple commands whose entire lexical shape we know.
-  let words := (source.splitOn " ").filter (fun w => !w.isEmpty)
-  match words with
-  | ["#cas", "string_literal"] => return "complete"
-  | [kind, name, ":", type, ":=", value] =>
-    if (kind == "def" || kind == "abbrev") && name.toList.all Char.isAlphanum &&
-      type == "Nat" && !value.isEmpty && value.toList.all Char.isDigit then
-      return "complete"
-    return "unknown"
-  | _ => return "unknown"
+      -- An unknown command cannot establish its grammar by running the prelude's
+      -- parser extension. Native commands with an internal syntax error remain invalid.
+      let leading := Parser.whitespace.run input context (Parser.getTokenTable nativeEnvironment)
+        { pos := state.pos, cache := Parser.initCacheForInput input.inputString }
+      let start := input.fileMap.toPosition leading.pos
+      if errors.any (·.pos == start) then "unknown" else "invalid"
 
 /-- Byte position of a code-point offset (protocol cursors are code points). -/
 def codepointPos (s : String) (cp : Nat) : String.Pos.Raw := Id.run do
