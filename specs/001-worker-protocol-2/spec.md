@@ -277,11 +277,10 @@ from these steps.
   `text/latex` where supplied and `text/plain`, with its qualifications, deduplicated by batch
   and result ID. A refresh reads retained data only. Diagnostics are opt-in. ([KS] FR-038;
   [KT] T099.)
-- **FR-014 — Logs and timing records.** The worker and the client write a JSON-lines application
-  log per session: for each request, its ID, operation, parent, transaction, outcome, commit or
-  failure, published batch and elapsed time. Each test run writes a log under
-  `records/test-runs/` and a timing record per test under `records/timing/` with run, revision,
-  environment, input and phases. ([KS] FR-043, SC-016; constitution E6, E7.)
+- **FR-014 — Logs.** The worker and the client write a JSON-lines application log per session:
+  for each request, its ID, operation, parent, transaction, outcome, commit or failure and
+  published batch. Each test run writes a log under `records/test-runs/`. ([KS] FR-043 and SC-016
+  for the application log; constitution E6.)
 - **FR-015 — Toolchain alignment.** The worker and `dsls/nbdsl` build with the Lean toolchain and
   Mathlib revision that lean-cas-dsl `main` pins. (Constitution J9.)
 - **FR-016 — Tier-1 commit gate.** The commit hook runs tier 1 (constitution E1) within 300
@@ -344,7 +343,7 @@ from these steps.
 | SC-005 | No replay | 0 automatic retries, replays or restarts over the lifecycle suite |
 | SC-006 | Duplicate IDs | 100% of identical, changed and cross-operation repeats rejected; 0 original executions settled by the diagnostic |
 | SC-007 | Display once | Exactly 1 display event per committed result; 0 diagnostics shown without request ([KS] SC-010) |
-| SC-008 | Records | Every test run has a log and every test has a timing record in the repository ([KS] SC-016) |
+| SC-008 | Records | Every test run has a log in the repository (constitution E6) |
 | SC-009 | Fast loop | Tier 1 finishes within 300 seconds on the development host |
 | SC-010 | Language server in Lean cells | In the two-cell specimen of User Story 7, goal, hover, diagnostics and insertion map to the right cell and position at every step, also after a server restart and a hidden panel; 0 worker requests from these steps; 0 bytes of `casdsl` cell text to a language server |
 

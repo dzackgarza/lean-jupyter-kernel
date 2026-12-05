@@ -54,18 +54,15 @@ with their selected parents") and §3.1.
 passes `<jupyter runtime dir>/nbdsl-<kernel id>.worker.jsonl` and writes its own records to
 `<jupyter runtime dir>/nbdsl-<kernel id>.client.jsonl`. Tests pass a path under the run
 directory of `records/test-runs/`. A record holds `time`, `request_id`, `op`, `cell_id`,
-`parent_snapshot`, `transaction_id`, `status`, `snapshot`, `output_batch_id`, `elapsed_ms` and,
-for a failure, `reason`. Nothing of the log reaches the notebook. **Source**: [KS] FR-043;
+`parent_snapshot`, `transaction_id`, `status`, `snapshot`, `output_batch_id` and, for a failure,
+`reason`. Nothing of the log reaches the notebook. **Source**: [KS] FR-043;
 constitution E6 and J7.
 
-## R6. Test-run logs and timing records
+## R6. Test-run logs
 
 **Decision**: a pytest plugin in `nbdsl_kernel/tests/conftest.py` and the roundtrip driver
-write `records/test-runs/<run-id>/log.txt` and `records/timing/<run-id>.jsonl`. `run-id` is the
-UTC time `YYYYMMDDTHHMMSSZ` and the short revision. A timing line holds `run_id`, `revision`,
-`dirty`, `environment` (`lean`, `python`, `host`, container image digest), `test`, `input`, and
-`setup_ms`, `fixture_ms`, `construction_ms`, `nested_ms`, `total_ms`. The commit of a milestone
-adds the new records. **Source**: constitution E6, E7; [KS] SC-016.
+write `records/test-runs/<run-id>/log.txt`. `run-id` is the UTC time `YYYYMMDDTHHMMSSZ` and the
+short revision. The commit of a milestone adds the new logs. **Source**: constitution E6.
 
 ## R7. Tier 1 and the hooks
 

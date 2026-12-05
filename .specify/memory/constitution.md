@@ -163,24 +163,12 @@ commit or the failure, and the published batch ([KS] FR-043). Diagnostics shown 
 opt-in (J7). Each test run writes a durable log that is kept in the repository under
 `records/test-runs/`.
 
-### E7. Timing history
-
-Every test and every cell computation has a timing record with setup, fixtures, construction
-and nested work, and with its run, revision, environment and input. The records are JSON lines
-kept in the repository under `records/timing/`.
-
 ### E8. Timing triage
 
 Optimization work is selected from a triage table of measured costs: operation, cost per call,
 multiplying factors, aggregate cost, priority, proposed remedy and remaining measured cost. The
 aggregate is the cost per call times every real multiplier. Optimization follows required
 functionality, except repair of a slow tier 1 (E1).
-
-### E9. Construction cost
-
-Worker startup and session construction are close to instant relative to cell work. Expensive
-work is deferred until a request demands it. When internal setup dominates, timing triage
-applies.
 
 ## Roles and inputs
 
@@ -207,4 +195,4 @@ specification, plan and task list into agreement through `speckit-specify`, `spe
 redefined article, MINOR for a new article or a material expansion, PATCH for wording. A review
 of a change checks it against every article that the change touches.
 
-**Version**: 1.1.2 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-11-27
+**Version**: 2.0.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-05

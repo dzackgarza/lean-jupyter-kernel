@@ -10,8 +10,8 @@ handshake before any source, executes every cell on an explicit parent, keeps qu
 cancels through one commit/cancel gate, reports drain and forced invalidation, publishes whole
 batches once, and never restarts or replays. Most of this exists in eight local commits that
 `origin` does not have. The plan lands them on `main`, closes the gaps against the
-specification, aligns the toolchain with lean-cas-dsl, and adds logs, timing records and a
-tier-1 commit gate. Ordinary Lean commands run in cells (FR-017). After the release that
+specification, aligns the toolchain with lean-cas-dsl, and adds logs and a tier-1 commit
+gate. Ordinary Lean commands run in cells (FR-017). After the release that
 lean-cas-dsl locks, a separate JupyterLab channel gives Lean notebook cells the Lean language
 server (User Story 7, issue #20), outside the notebook unit and never on the CAS kernelspec.
 
@@ -44,7 +44,7 @@ server (User Story 7, issue #20), outside the notebook unit and never on the CAS
 | J9 toolchain | T004 | Pass after T004 |
 | E1, E4 tiers and cadence | T002 | Pass after T002 |
 | E3 lessons | T001 | Pass after T001 |
-| E6, E7 logs and timing | T002 (test runs), T011 (application log) | Pass after T011 |
+| E6 logs | T002 (test runs), T011 (application log) | Pass after T011 |
 | Work order | No task waits: T004 consumes K:T352, and T012 consumes K:T038, K:T085, K:T086 and K:T090, which the workstream does first in lean-cas-dsl ([tasks](tasks.md#dependencies)) | Pass |
 
 ## Requirement to file map
@@ -64,7 +64,7 @@ server (User Story 7, issue #20), outside the notebook unit and never on the CAS
 | FR-011 atomic publication | `worker/Worker.lean` (`execute` commit gate), `worker/Worker/Frontend.lean`, `worker/Worker/Output.lean` | Implemented (fa2fbb7) | T003 |
 | FR-012 no restart or replay | `worker/client.py` (`restart_and_replay`, `restart_fresh`), `kernel.py`, `nbdsl_kernel/tests/test_restart.py` | Partial: `restart_and_replay` remains as a raising method | T009 |
 | FR-013 display once | `nbdsl_kernel/nbdsl_kernel/cas_display.py`, `rendering.py`, `handlers.py` | Implemented (23e0728, c914cd1) | T010 tests the one-emission rule end to end |
-| FR-014 logs, timing | `nbdsl_kernel/tests/conftest.py` (new), `nbdsl_kernel/tests/roundtrip.py`, `worker/Worker.lean`, `worker/client.py`, `records/` (new) | Missing | T002, T011 |
+| FR-014 logs | `nbdsl_kernel/tests/conftest.py` (new), `nbdsl_kernel/tests/roundtrip.py`, `worker/Worker.lean`, `worker/client.py`, `records/` (new) | Missing | T002, T011 |
 | FR-015 toolchain | `release.toml`, `worker/lean-toolchain`, `dsls/nbdsl/lean-toolchain`, `dsls/nbdsl/lakefile.lean`, both `lake-manifest.json`, `worker/` sources that the toolchain change breaks | Missing | T004 |
 | FR-016 tier-1 gate | `justfile` (`test-commit`, `test-push`, a new `test-tier1`), `docs/development.md` | Missing | T002 |
 | FR-017 Lean commands in cells | `worker/Worker/Frontend.lean`, `worker/Worker.lean` (`execute`), `worker/Worker/NativeSession.lean` | Not established | T015 |
@@ -187,7 +187,7 @@ jupyterlab_nbdsl/           JupyterLab extension: highlighting; the language-ser
 nbdsl_kernel/nbdsl_kernel/  ipykernel adapter, client, display
 nbdsl_kernel/tests/         tier-1 and tier-2 suites
 scripts/                    check and consumer qualification
-records/                    test-run logs and timing records (new)
+records/                    test-run logs (new)
 ```
 
 ## Complexity Tracking
