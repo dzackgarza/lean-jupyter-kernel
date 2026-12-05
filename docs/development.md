@@ -25,8 +25,8 @@ just test         # the full commit gate, see below
 `just test` = both builds → Lean no-sorry scan over both packages → the
 **boundary grep** (`import NbDsl` under `worker/` fails the build) → the
 global ai-review-ci **strict mypy** over `nbdsl_kernel` → the protocol
-roundtrip. Test tiers, the commit and push cadence and test-run logs
-follow articles E1 to E6 of the
+roundtrip. Test tiers, the commit and push cadence, test-run logs and
+timing records follow articles E1 to E7 of the
 [constitution](../.specify/memory/constitution.md): the commit hook runs
 tier 1 only, and the full gate runs at milestones. Targeted runs are fine
 while iterating.

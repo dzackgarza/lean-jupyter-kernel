@@ -44,20 +44,21 @@ lean-cas-dsl names them, so a new task takes the next free ID at its place in th
   **Acceptance**: `origin/main` contains fc043aa to c914cd1 and 819849d; fb03325 resolves on
   GitHub. **Supplies**: K:T083, K:T084, the worker side of K:T085 and K:T086, K:T092, the client
   part of K:T099; the lock fb03325 of the lean-cas-dsl kernel branch. **Inputs**: none.
-- [ ] T002 Add the tier-1 gate and the test-run logs (FR-014, FR-016). In `justfile`, add
+- [ ] T002 Add the tier-1 gate and the test records (FR-014, FR-016). In `justfile`, add
   `test-tier1` (research R7) and make `test-commit` run it; `test-push` and `test-ci` run `test`.
   Add `nbdsl_kernel/tests/conftest.py` and a writer in `nbdsl_kernel/tests/roundtrip.py` that write
-  `records/test-runs/<run-id>/log.txt` (research R6). Create
+  `records/test-runs/<run-id>/log.txt` and `records/timing/<run-id>.jsonl` (research R6). Create
   `records/README.md` that states the layout. Update the suite table of `docs/development.md`
   with the tier of each suite.
   **Files**: `justfile`, `nbdsl_kernel/tests/conftest.py` (new), `nbdsl_kernel/tests/roundtrip.py`,
   `records/README.md` (new), `docs/development.md`.
-  **Check**: `just test-tier1` finishes within 300 s on the development host and leaves the log
-  of the run at the path of research R6; `just --show test-commit` names
+  **Check**: `just test-tier1` finishes within 300 s on the development host and leaves one log
+  and one timing line per test with all fields of research R6; `just --show test-commit` names
   `test-tier1` only.
-  **Acceptance**: the commit hook runs tier 1 only. **Supplies**: none. **Inputs**: T003, which
-  puts the native mathlib-free plugin and its tier-1 client tests (`test_native_v2.py`,
-  `test_request_controls.py`, `test_native_session.py`) on `main`.
+  **Acceptance**: the commit hook runs tier 1 only. **Supplies**: K FR-043 for the notebook part
+  of the test records. **Inputs**: T003, which puts the native mathlib-free plugin and its tier-1
+  client tests (`test_native_v2.py`, `test_request_controls.py`, `test_native_session.py`) on
+  `main`.
 
 ## Phase 2: Toolchain
 
