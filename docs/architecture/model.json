@@ -1,0 +1,4793 @@
+{
+  "_stage": "computed",
+  "projectId": "lean-jupyter-kernel",
+  "project": {
+    "id": "lean-jupyter-kernel",
+    "title": "Lean Jupyter kernel: implemented architecture architecture",
+    "metadata": {
+      "description": "Source-derived semantic architecture at 83c232a7faf009e18f570780496aa2e91efa68b7"
+    }
+  },
+  "specification": {
+    "tags": {
+      "build": {
+        "color": "tomato"
+      },
+      "external": {
+        "color": "grass"
+      },
+      "generated": {
+        "color": "blue"
+      },
+      "legacy": {
+        "color": "ruby"
+      },
+      "owned": {
+        "color": "orange"
+      },
+      "test": {
+        "color": "indigo"
+      },
+      "upstream": {
+        "color": "pink"
+      }
+    },
+    "elements": {
+      "repository": {
+        "style": {}
+      },
+      "application": {
+        "style": {}
+      },
+      "library": {
+        "style": {}
+      },
+      "subsystem": {
+        "style": {}
+      },
+      "datastore": {
+        "style": {
+          "shape": "cylinder"
+        }
+      },
+      "externalProcess": {
+        "style": {}
+      },
+      "externalService": {
+        "style": {}
+      },
+      "actor": {
+        "style": {}
+      }
+    },
+    "relationships": {},
+    "deployments": {},
+    "metadataKeys": [
+      "evidence",
+      "ownership",
+      "sourcePaths",
+      "sourceRevision"
+    ],
+    "customColors": {}
+  },
+  "elements": {
+    "project": {
+      "metadata": {
+        "sourcePaths": [
+          "nbdsl_kernel/nbdsl_kernel/__main__.py",
+          "worker/Worker.lean",
+          "jupyterlab_nbdsl/src/index.ts"
+        ],
+        "ownership": "The map follows executable modules, Lake/Python/JS manifests and process calls. Existing architecture prose, issue discussions and proposed protocol revisions were not used to infer behavior. The implemented worker wireProtocol is 1 at this revision.",
+        "sourceRevision": "83c232a7faf009e18f570780496aa2e91efa68b7"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+          "title": "jupyterlab_nbdsl/src/index.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Python/ipykernel; Lean; TypeScript/JupyterLab",
+      "description": {
+        "txt": "A Python ipykernel adapter drives a persistent Lean worker through dedicated framed pipes. A JupyterLab extension synchronizes notebook document order and renders DSL output. A separate example DSL depends on the generic worker output API and Mathlib."
+      },
+      "title": "Lean Jupyter kernel: implemented architecture",
+      "kind": "repository",
+      "id": "project"
+    },
+    "jupyter": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "Jupyter/ipykernel",
+      "description": {
+        "txt": "Jupyter owns kernel messaging, notebook storage, Lab plugin hosting and kernelspec registration."
+      },
+      "title": "Jupyter runtime",
+      "kind": "externalService",
+      "id": "jupyter"
+    },
+    "lean": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "Lean/Lake",
+      "description": {
+        "txt": "Lean owns parsing/elaboration/kernel checking and olean import/export; Mathlib supplies the example DSL mathematical objects."
+      },
+      "title": "Lean/Mathlib toolchain",
+      "kind": "externalProcess",
+      "id": "lean"
+    },
+    "bwrap": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "Linux subprocess",
+      "description": {
+        "txt": "External bwrap applies configured filesystem and namespace isolation when requested."
+      },
+      "title": "Bubblewrap isolation",
+      "kind": "externalProcess",
+      "id": "bwrap"
+    },
+    "project.kernel": {
+      "metadata": {
+        "sourcePaths": [
+          "nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "nbdsl_kernel/nbdsl_kernel/__main__.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "NbDslKernel handles execution, initialization, interrupt/error replies and restart selection. It chooses REPL execution or document-prefix revalidation from the presence of synchronized cell identities. Language identity and prelude/init settings come from kernelspec environment."
+      },
+      "title": "Jupyter kernel orchestration",
+      "kind": "application",
+      "id": "project.kernel"
+    },
+    "project.document": {
+      "metadata": {
+        "sourcePaths": [
+          "nbdsl_kernel/nbdsl_kernel/document.py",
+          "nbdsl_kernel/nbdsl_kernel/kernel.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/document.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/document.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "DocumentSession receives nbdsl_document comms, stores visible code-cell order/source and source-parent-snapshot records, and broadcasts fresh/stale status. The kernel re-executes changed upstream prefixes before the requested cell."
+      },
+      "title": "Document-order state",
+      "kind": "subsystem",
+      "id": "project.document"
+    },
+    "project.jupyter_output": {
+      "metadata": {
+        "sourcePaths": [
+          "nbdsl_kernel/nbdsl_kernel/handlers.py",
+          "nbdsl_kernel/nbdsl_kernel/rendering.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/handlers.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/handlers.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/rendering.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/rendering.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Handlers forward completion/inspection to the worker and convert typed replies to Jupyter shapes. Rendering sends diagnostics/sorry notices to streams and MIME bundles as display_data or final execute_result."
+      },
+      "title": "Query and output adaptation",
+      "kind": "subsystem",
+      "id": "project.jupyter_output"
+    },
+    "project.python_protocol": {
+      "metadata": {
+        "sourcePaths": [
+          "nbdsl_kernel/nbdsl_kernel/protocol.py",
+          "nbdsl_kernel/nbdsl_kernel/worker/errors.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/protocol.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/protocol.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/errors.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/errors.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Pydantic models and union adapters validate ready, execute, query, cache and document-comm messages. WIRE_PROTOCOL is checked at worker startup."
+      },
+      "title": "Typed Python protocol boundary",
+      "kind": "subsystem",
+      "id": "project.python_protocol"
+    },
+    "project.client": {
+      "metadata": {
+        "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "WorkerClient owns the persistent child and replay ledger. The following process, transport and recovery responsibilities share client.py."
+      },
+      "title": "Worker process client",
+      "kind": "subsystem",
+      "id": "project.client"
+    },
+    "project.framing": {
+      "metadata": {
+        "sourcePaths": [
+          "nbdsl_kernel/nbdsl_kernel/worker/frames.py",
+          "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/frames.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/frames.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "FrameReader reads length-delimited JSON with process-liveness checks. Client writes UTF-8 byte length plus payload. Dedicated protocol FDs keep ordinary Lean stdout/stderr separate from replies."
+      },
+      "title": "Python framed-pipe IO",
+      "kind": "subsystem",
+      "id": "project.framing"
+    },
+    "project.resolution": {
+      "metadata": {
+        "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/resolve.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/resolve.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/resolve.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Reads Lake manifest path dependencies before fallback package/build candidates and captures lake env printenv. An explicitly selected but unbuilt path dependency prevents fallback to a stale cached binary."
+      },
+      "title": "Worker and environment resolution",
+      "kind": "subsystem",
+      "id": "project.resolution"
+    },
+    "project.python_cache": {
+      "metadata": {
+        "sourcePaths": [
+          "nbdsl_kernel/nbdsl_kernel/worker/cache.py",
+          "nbdsl_kernel/nbdsl_kernel/kernel.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/cache.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/cache.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Keys cached state by prelude/source ledger and hashes of olean/scope files. Requests save/load, invalidates an uncacheable key, kills a timed-out restore and falls back to source replay. Cache directories are kernel-created temporaries and disabled in sandbox mode."
+      },
+      "title": "Cache descriptors and recovery choice",
+      "kind": "subsystem",
+      "id": "project.python_cache"
+    },
+    "project.worker": {
+      "metadata": {
+        "sourcePaths": "worker/Worker.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Parses protocol FDs and prelude module, imports the prelude, creates snapshot zero and dispatches requests. It imports generic Worker modules, not the example NbDsl plugin."
+      },
+      "title": "Lean worker process",
+      "kind": "application",
+      "id": "project.worker"
+    },
+    "project.lean_protocol": {
+      "metadata": {
+        "sourcePaths": [
+          "worker/Worker/Protocol.lean",
+          "worker/Worker/ReleaseInfo.lean"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Protocol.lean",
+          "title": "worker/Worker/Protocol.lean"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/ReleaseInfo.lean",
+          "title": "worker/Worker/ReleaseInfo.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Opens inherited file descriptors and reads/writes length-framed JSON. wireProtocol is the protocol compatibility owner; ready also carries Lean/release/PID/snapshot identity."
+      },
+      "title": "Lean framing and wire version",
+      "kind": "subsystem",
+      "id": "project.lean_protocol"
+    },
+    "project.frontend": {
+      "metadata": {
+        "sourcePaths": "worker/Worker/Frontend.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Frontend.lean",
+          "title": "worker/Worker/Frontend.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Uses Lean tokenization, Parser.parseCommand and Command.elabCommandTopLevel command by command, retaining environment/scopes/options while clearing request accumulators. Accumulates diagnostics/info trees, rejects in-cell import/#exit and extracts sorry goals. classifyInput supports is_complete."
+      },
+      "title": "Cell parsing and elaboration",
+      "kind": "subsystem",
+      "id": "project.frontend"
+    },
+    "project.queries": {
+      "metadata": {
+        "sourcePaths": "worker/Worker/Query.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Query.lean",
+          "title": "worker/Worker/Query.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Resolves names relative to namespace/open declarations, computes prefix and type-aware dot completions, and produces inspection types/docs from the current Command.State. It delegates expression and type operations to Lean MetaM."
+      },
+      "title": "Lean completion and inspection",
+      "kind": "subsystem",
+      "id": "project.queries"
+    },
+    "project.output_sink": {
+      "metadata": {
+        "sourcePaths": "worker/Worker/Output.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Output.lean",
+          "title": "worker/Worker/Output.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "emitOutput appends MIME/data/metadata bundles to an IO.Ref sink; worker execution clears and drains it per request. DSL packages can import Worker.Output without teaching the Python adapter their syntax."
+      },
+      "title": "Generic structured output API",
+      "kind": "library",
+      "id": "project.output_sink"
+    },
+    "project.lean_cache": {
+      "metadata": {
+        "sourcePaths": "worker/Worker/SessionCache.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/SessionCache.lean",
+          "title": "worker/Worker/SessionCache.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Saves a fresh session module using Lean.writeModule and serializes supported scope/options to JSON. Open scopes or unsupported data return an uncacheable result. Restore imports the cached module and reconstructs command state."
+      },
+      "title": "Lean environment/scope serialization",
+      "kind": "subsystem",
+      "id": "project.lean_cache"
+    },
+    "project.lab": {
+      "metadata": {
+        "sourcePaths": "jupyterlab_nbdsl/src/index.ts",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+          "title": "jupyterlab_nbdsl/src/index.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Registers Lean and CasDsl editor languages, document synchronization and the structured path MIME renderer with JupyterLab."
+      },
+      "title": "JupyterLab extension registration",
+      "kind": "application",
+      "id": "project.lab"
+    },
+    "project.dsl": {
+      "metadata": {
+        "sourcePaths": [
+          "dsls/nbdsl/NbDsl.lean",
+          "dsls/nbdsl/NbDsl/Notebook.lean",
+          "dsls/nbdsl/lakefile.lean"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl.lean",
+          "title": "dsls/nbdsl/NbDsl.lean"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Notebook.lean",
+          "title": "dsls/nbdsl/NbDsl/Notebook.lean"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/lakefile.lean",
+          "title": "dsls/nbdsl/lakefile.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "NbDsl is a separate Lake package depending on Mathlib and the worker output library. Its umbrella/prelude imports the definitions below; it is not linked into the generic worker source."
+      },
+      "title": "Example mathematical DSL package",
+      "kind": "library",
+      "id": "project.dsl"
+    },
+    "project.installation": {
+      "metadata": {
+        "sourcePaths": "nbdsl_kernel/nbdsl_kernel/install.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/install.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/install.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Checks a Lean project and built worker, writes project/prelude/language/init/sandbox settings into kernel.json and delegates user kernelspec registration to Jupyter KernelSpecManager."
+      },
+      "title": "Kernelspec installation",
+      "kind": "subsystem",
+      "id": "project.installation"
+    },
+    "project.release": {
+      "metadata": {
+        "sourcePaths": [
+          "scripts/release_projection.py",
+          "release.toml",
+          "jupyterlab_nbdsl/package.json"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/scripts/release_projection.py",
+          "title": "scripts/release_projection.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/release.toml",
+          "title": "release.toml"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/package.json",
+          "title": "jupyterlab_nbdsl/package.json"
+        }
+      ],
+      "tags": [
+        "build"
+      ],
+      "description": {
+        "txt": "release.toml drives version/toolchain projections; release_projection checks or rewrites Lake/Python/JS versions and generated ReleaseInfo while verifying wire-protocol agreement. Hatchling and Jupyter builder package distinct distributions."
+      },
+      "title": "Release projection and packaging",
+      "kind": "subsystem",
+      "id": "project.release"
+    },
+    "project.validation": {
+      "metadata": {
+        "sourcePaths": [
+          "justfile",
+          "scripts/check.sh",
+          "scripts/qualify_consumer.sh",
+          "conformance/test_semantic.py"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/justfile",
+          "title": "justfile"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/scripts/check.sh",
+          "title": "scripts/check.sh"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/scripts/qualify_consumer.sh",
+          "title": "scripts/qualify_consumer.sh"
+        }
+      ],
+      "tags": [
+        "build",
+        "test"
+      ],
+      "description": {
+        "txt": "Just/CI separate worker, DSL, Python and extension checks. Tests cover framing, lifecycle, restart/cache, document semantics, parsing and MIME rendering. qualify_consumer pins a separate consumer checkout to an exact candidate before building/testing; it is an explicit operational script."
+      },
+      "title": "Build, conformance and consumer qualification",
+      "kind": "subsystem",
+      "id": "project.validation"
+    },
+    "project.workflow": {
+      "metadata": {
+        "sourcePaths": ".specify/scripts/bash/common.sh",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/.specify/scripts/bash/common.sh",
+          "title": ".specify/scripts/bash/common.sh"
+        }
+      ],
+      "tags": [
+        "build",
+        "upstream"
+      ],
+      "description": {
+        "txt": "Installed SpecKit feature/template/prerequisite scripts and integration resources support development. They are independent of notebook runtime state."
+      },
+      "title": "Inherited development scaffolding",
+      "kind": "subsystem",
+      "id": "project.workflow"
+    },
+    "project.client.process": {
+      "metadata": {
+        "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Creates dedicated request/reply pipes, captures stdout/stderr on pump threads, launches a new process session, checks the ready PID and protocol, and owns cleanup. Interrupt first sends a matching cancel request, then kills/reaps the process group when the grace period expires."
+      },
+      "title": "Process ownership and cancellation",
+      "kind": "subsystem",
+      "id": "project.client.process"
+    },
+    "project.client.isolation": {
+      "metadata": {
+        "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "NBDSL_SANDBOX=1 builds a bwrap command with read-only project/toolchain/dependency binds, private tmpfs, network/PID namespace isolation and die-with-parent. Host PID discovery uses psutil. The OS sandbox is external; ordinary mode has no such wrapping."
+      },
+      "title": "Optional Bubblewrap policy adapter",
+      "kind": "subsystem",
+      "id": "project.client.isolation"
+    },
+    "project.client.requests": {
+      "metadata": {
+        "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Assigns request IDs, stashes unmatched replies, enforces deadlines and appends only successful REPL cells to the source ledger. Document execution uses an explicit parent snapshot without appending to that ledger. A failed in-flight execute is reported rather than automatically retried."
+      },
+      "title": "Request matching and replay ledger",
+      "kind": "subsystem",
+      "id": "project.client.requests"
+    },
+    "project.worker.snapshots": {
+      "metadata": {
+        "sourcePaths": "worker/Worker.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Retains persistent Lean Command.State values with parent and cell identity. Successful cells append snapshots; cancelled/error cells retain the parent and suppress output bundles. Request branches expose execute, queries, session save/load and shutdown behavior."
+      },
+      "title": "Snapshot DAG and request dispatch",
+      "kind": "subsystem",
+      "id": "project.worker.snapshots"
+    },
+    "project.worker.cancel": {
+      "metadata": {
+        "sourcePaths": "worker/Worker.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "A dedicated reader handles cancel frames by setting the in-flight IO.CancelToken; ordinary requests enter Std.CloseableChannel for serial dispatch. Reader completion/failure closes the queue so the main task exits."
+      },
+      "title": "Out-of-band cancellation and queue lifecycle",
+      "kind": "subsystem",
+      "id": "project.worker.cancel"
+    },
+    "project.lab.languages": {
+      "metadata": {
+        "sourcePaths": [
+          "jupyterlab_nbdsl/src/lean4.ts",
+          "jupyterlab_nbdsl/src/casdsl.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/lean4.ts",
+          "title": "jupyterlab_nbdsl/src/lean4.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/casdsl.ts",
+          "title": "jupyterlab_nbdsl/src/casdsl.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "CodeMirror StreamLanguage parsers tokenize Lean and CasDsl cell syntax. Lean DSL keywords come from the settings registry; this is editor highlighting, not execution or proof checking."
+      },
+      "title": "Lean/CasDsl highlighting",
+      "kind": "subsystem",
+      "id": "project.lab.languages"
+    },
+    "project.lab.document": {
+      "metadata": {
+        "sourcePaths": [
+          "jupyterlab_nbdsl/src/document.ts",
+          "jupyterlab_nbdsl/src/documentMessage.ts",
+          "jupyterlab_nbdsl/src/staleStatus.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/document.ts",
+          "title": "jupyterlab_nbdsl/src/document.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/documentMessage.ts",
+          "title": "jupyterlab_nbdsl/src/documentMessage.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/staleStatus.ts",
+          "title": "jupyterlab_nbdsl/src/staleStatus.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Tracks notebook panels and shared-model changes, debounces document messages, sends immediately before executionScheduled and rebuilds comms after restart. Validated status replies update stale CSS classes."
+      },
+      "title": "Notebook synchronization and stale indicators",
+      "kind": "subsystem",
+      "id": "project.lab.document"
+    },
+    "project.lab.paths": {
+      "metadata": {
+        "sourcePaths": [
+          "jupyterlab_nbdsl/src/pathRenderer.ts",
+          "jupyterlab_nbdsl/src/pathData.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/pathRenderer.ts",
+          "title": "jupyterlab_nbdsl/src/pathRenderer.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/pathData.ts",
+          "title": "jupyterlab_nbdsl/src/pathData.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Parses application/vnd.nbdsl.path+json and builds DOM functor-chain output with a fallback node for unsupported data. Registers a safe MIME factory above text/plain priority."
+      },
+      "title": "Structured path renderer",
+      "kind": "subsystem",
+      "id": "project.lab.paths"
+    },
+    "project.lab.bundle": {
+      "metadata": {
+        "sourcePaths": [
+          "jupyterlab_nbdsl/jupyterlab_nbdsl/__init__.py",
+          "jupyterlab_nbdsl/jupyterlab_nbdsl/labextension/package.json"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/jupyterlab_nbdsl/__init__.py",
+          "title": "jupyterlab_nbdsl/jupyterlab_nbdsl/__init__.py"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/jupyterlab_nbdsl/labextension/package.json",
+          "title": "jupyterlab_nbdsl/jupyterlab_nbdsl/labextension/package.json"
+        }
+      ],
+      "tags": [
+        "generated"
+      ],
+      "description": {
+        "txt": "Tracks compiled federated JS, copied schemas, Python extension discovery and package metadata used for installation. These are distribution projections of the extension, not independent authored features."
+      },
+      "title": "Generated distributable extension",
+      "kind": "subsystem",
+      "id": "project.lab.bundle"
+    },
+    "project.dsl.carriers": {
+      "metadata": {
+        "sourcePaths": [
+          "dsls/nbdsl/NbDsl/Basic.lean",
+          "dsls/nbdsl/NbDsl/Std.lean"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Basic.lean",
+          "title": "dsls/nbdsl/NbDsl/Basic.lean"
+        },
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Std.lean",
+          "title": "dsls/nbdsl/NbDsl/Std.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Defines the LargeCat/Object surface and example Sets, Groups and forgetful functor using Mathlib category-theory objects."
+      },
+      "title": "Category and object declarations",
+      "kind": "subsystem",
+      "id": "project.dsl.carriers"
+    },
+    "project.dsl.registry": {
+      "metadata": {
+        "sourcePaths": "dsls/nbdsl/NbDsl/Registry.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Registry.lean",
+          "title": "dsls/nbdsl/NbDsl/Registry.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "Persistent Lean environment extensions store preferred functors and category predicates. objectHome/functorEndpoints inspect declarations; resolvePath traverses registered preferred edges."
+      },
+      "title": "Preferred functor and predicate registries",
+      "kind": "subsystem",
+      "id": "project.dsl.registry"
+    },
+    "project.dsl.syntax": {
+      "metadata": {
+        "sourcePaths": "dsls/nbdsl/NbDsl/Syntax.lean",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Syntax.lean",
+          "title": "dsls/nbdsl/NbDsl/Syntax.lean"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "description": {
+        "txt": "prefer registers a functor; #home and #methods inspect registered declarations; #via resolves and emits a transport-path bundle. predicate and let syntax elaborate into ordinary Lean declarations."
+      },
+      "title": "Command elaborators",
+      "kind": "subsystem",
+      "id": "project.dsl.syntax"
+    }
+  },
+  "relations": {
+    "cycksk": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+      },
+      "source": {
+        "model": "project.kernel"
+      },
+      "target": {
+        "model": "project.client.requests"
+      },
+      "id": "cycksk",
+      "title": "Executes cells and queries"
+    },
+    "1xxpfwf": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/kernel.py:_ensure_prefix"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/kernel.py:_ensure_prefix"
+      },
+      "source": {
+        "model": "project.kernel"
+      },
+      "target": {
+        "model": "project.document"
+      },
+      "id": "1xxpfwf",
+      "title": "Tracks and revalidates notebook prefixes"
+    },
+    "b23xl2": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/kernel.py:_execute_once"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/kernel.py:_execute_once"
+      },
+      "source": {
+        "model": "project.kernel"
+      },
+      "target": {
+        "model": "project.jupyter_output"
+      },
+      "id": "b23xl2",
+      "title": "Publishes typed replies"
+    },
+    "etuhwy": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/rendering.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/rendering.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/rendering.py"
+      },
+      "source": {
+        "model": "project.jupyter_output"
+      },
+      "target": {
+        "model": "jupyter"
+      },
+      "id": "etuhwy",
+      "title": "Sends stream/MIME/query replies"
+    },
+    "vm1jjb": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/document.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/document.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/document.py"
+      },
+      "source": {
+        "model": "project.document"
+      },
+      "target": {
+        "model": "jupyter"
+      },
+      "id": "vm1jjb",
+      "title": "Receives document comm and sends status"
+    },
+    "35e5xx": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py:start"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/worker/client.py:start"
+      },
+      "source": {
+        "model": "project.client.process"
+      },
+      "target": {
+        "model": "project.resolution"
+      },
+      "id": "35e5xx",
+      "title": "Finds worker and captures Lake environment"
+    },
+    "1twmbbk": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py:start"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/worker/client.py:start"
+      },
+      "source": {
+        "model": "project.client.process"
+      },
+      "target": {
+        "model": "project.client.isolation"
+      },
+      "id": "1twmbbk",
+      "title": "Optionally wraps launch command"
+    },
+    "1nr3nk0": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py:_maybe_sandbox"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/worker/client.py:_maybe_sandbox"
+      },
+      "source": {
+        "model": "project.client.isolation"
+      },
+      "target": {
+        "model": "bwrap"
+      },
+      "id": "1nr3nk0",
+      "title": "Runs namespace/bind configuration"
+    },
+    "1ezpst3": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py:start"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/worker/client.py:start"
+      },
+      "source": {
+        "model": "project.client.process"
+      },
+      "target": {
+        "model": "project.worker"
+      },
+      "id": "1ezpst3",
+      "title": "Starts/reaps persistent worker"
+    },
+    "185wzjl": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py:_request"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/worker/client.py:_request"
+      },
+      "source": {
+        "model": "project.client.requests"
+      },
+      "target": {
+        "model": "project.framing"
+      },
+      "id": "185wzjl",
+      "title": "Writes request and reads matched replies"
+    },
+    "18swdpv": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+      },
+      "source": {
+        "model": "project.client.requests"
+      },
+      "target": {
+        "model": "project.python_protocol"
+      },
+      "id": "18swdpv",
+      "title": "Validates protocol results"
+    },
+    "159ktbh": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Protocol.lean",
+          "title": "worker/Worker/Protocol.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker/Protocol.lean"
+      },
+      "source": {
+        "model": "project.framing"
+      },
+      "target": {
+        "model": "project.lean_protocol"
+      },
+      "id": "159ktbh",
+      "title": "Exchanges JSON on dedicated pipes"
+    },
+    "1dwffj9": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+      },
+      "source": {
+        "model": "project.kernel"
+      },
+      "target": {
+        "model": "project.python_cache"
+      },
+      "id": "1dwffj9",
+      "title": "Saves successful REPL state"
+    },
+    "6h2fmy": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/cache.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/worker/cache.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/worker/cache.py"
+      },
+      "source": {
+        "model": "project.python_cache"
+      },
+      "target": {
+        "model": "project.lean_cache"
+      },
+      "id": "6h2fmy",
+      "title": "Requests olean save/load"
+    },
+    "d802em": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean:readerLoop"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker.lean:readerLoop"
+      },
+      "source": {
+        "model": "project.worker.cancel"
+      },
+      "target": {
+        "model": "project.worker.snapshots"
+      },
+      "id": "d802em",
+      "title": "Queues ordinary requests and cancels in-flight execute"
+    },
+    "2cvpwf": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean:handleExecute"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker.lean:handleExecute"
+      },
+      "source": {
+        "model": "project.worker.snapshots"
+      },
+      "target": {
+        "model": "project.frontend"
+      },
+      "id": "2cvpwf",
+      "title": "Elaborates from selected parent state"
+    },
+    "1xb1biv": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean:handleRequest"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker.lean:handleRequest"
+      },
+      "source": {
+        "model": "project.worker.snapshots"
+      },
+      "target": {
+        "model": "project.queries"
+      },
+      "id": "1xb1biv",
+      "title": "Dispatches completion/inspection"
+    },
+    "1ce0epx": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+          "title": "worker/Worker.lean:handleExecute"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker.lean:handleExecute"
+      },
+      "source": {
+        "model": "project.worker.snapshots"
+      },
+      "target": {
+        "model": "project.output_sink"
+      },
+      "id": "1ce0epx",
+      "title": "Drains per-cell output bundles"
+    },
+    "147sdil": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Frontend.lean",
+          "title": "worker/Worker/Frontend.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker/Frontend.lean"
+      },
+      "source": {
+        "model": "project.frontend"
+      },
+      "target": {
+        "model": "lean"
+      },
+      "id": "147sdil",
+      "title": "Calls Lean parser and command elaborator"
+    },
+    "1f0rju6": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Query.lean",
+          "title": "worker/Worker/Query.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker/Query.lean"
+      },
+      "source": {
+        "model": "project.queries"
+      },
+      "target": {
+        "model": "lean"
+      },
+      "id": "1f0rju6",
+      "title": "Uses Lean name/type/environment APIs"
+    },
+    "g5aks0": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/SessionCache.lean",
+          "title": "worker/Worker/SessionCache.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "worker/Worker/SessionCache.lean"
+      },
+      "source": {
+        "model": "project.lean_cache"
+      },
+      "target": {
+        "model": "lean"
+      },
+      "id": "g5aks0",
+      "title": "Writes/imports native olean modules"
+    },
+    "1x4122g": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/document.ts",
+          "title": "jupyterlab_nbdsl/src/document.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": "jupyterlab_nbdsl/src/document.ts"
+      },
+      "source": {
+        "model": "project.lab.document"
+      },
+      "target": {
+        "model": "project.document"
+      },
+      "id": "1x4122g",
+      "title": "Synchronizes cells and consumes stale status"
+    },
+    "1bseqd7": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+          "title": "jupyterlab_nbdsl/src/index.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": "jupyterlab_nbdsl/src/index.ts"
+      },
+      "source": {
+        "model": "project.lab"
+      },
+      "target": {
+        "model": "jupyter"
+      },
+      "id": "1bseqd7",
+      "title": "Registers four plugins"
+    },
+    "nf7dkr": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/pathRenderer.ts",
+          "title": "jupyterlab_nbdsl/src/pathRenderer.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "jupyterlab_nbdsl/src/pathRenderer.ts",
+          "dsls/nbdsl/NbDsl/Syntax.lean"
+        ]
+      },
+      "source": {
+        "model": "project.lab.paths"
+      },
+      "target": {
+        "model": "project.output_sink"
+      },
+      "id": "nf7dkr",
+      "title": "Consumes path MIME payloads emitted by plugin"
+    },
+    "b5wnmw": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Syntax.lean",
+          "title": "dsls/nbdsl/NbDsl/Syntax.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "dsls/nbdsl/NbDsl/Syntax.lean"
+      },
+      "source": {
+        "model": "project.dsl.syntax"
+      },
+      "target": {
+        "model": "project.dsl.registry"
+      },
+      "id": "b5wnmw",
+      "title": "Registers and resolves functor/predicate paths"
+    },
+    "16idlpv": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Syntax.lean",
+          "title": "dsls/nbdsl/NbDsl/Syntax.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "dsls/nbdsl/NbDsl/Syntax.lean"
+      },
+      "source": {
+        "model": "project.dsl.syntax"
+      },
+      "target": {
+        "model": "project.dsl.carriers"
+      },
+      "id": "16idlpv",
+      "title": "Elaborates category object declarations"
+    },
+    "1g6shvi": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Syntax.lean",
+          "title": "dsls/nbdsl/NbDsl/Syntax.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "dsls/nbdsl/NbDsl/Syntax.lean"
+      },
+      "source": {
+        "model": "project.dsl.syntax"
+      },
+      "target": {
+        "model": "project.output_sink"
+      },
+      "id": "1g6shvi",
+      "title": "Emits transport path MIME bundles"
+    },
+    "1read17": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Std.lean",
+          "title": "dsls/nbdsl/NbDsl/Std.lean"
+        }
+      ],
+      "metadata": {
+        "evidence": "dsls/nbdsl/NbDsl/Std.lean"
+      },
+      "source": {
+        "model": "project.dsl.carriers"
+      },
+      "target": {
+        "model": "lean"
+      },
+      "id": "1read17",
+      "title": "Uses Mathlib category definitions"
+    },
+    "1dvjglp": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/install.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/install.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/install.py"
+      },
+      "source": {
+        "model": "project.installation"
+      },
+      "target": {
+        "model": "project.resolution"
+      },
+      "id": "1dvjglp",
+      "title": "Requires existing built worker"
+    },
+    "d4n2ek": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/install.py",
+          "title": "nbdsl_kernel/nbdsl_kernel/install.py"
+        }
+      ],
+      "metadata": {
+        "evidence": "nbdsl_kernel/nbdsl_kernel/install.py"
+      },
+      "source": {
+        "model": "project.installation"
+      },
+      "target": {
+        "model": "jupyter"
+      },
+      "id": "d4n2ek",
+      "title": "Installs kernelspec via KernelSpecManager"
+    },
+    "j79rc5": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/package.json",
+          "title": "jupyterlab_nbdsl/package.json"
+        }
+      ],
+      "metadata": {
+        "evidence": "jupyterlab_nbdsl/package.json"
+      },
+      "source": {
+        "model": "project.release"
+      },
+      "target": {
+        "model": "project.lab.bundle"
+      },
+      "id": "j79rc5",
+      "title": "Packages compiled federated extension"
+    }
+  },
+  "globals": {
+    "predicates": {},
+    "dynamicPredicates": {},
+    "styles": {}
+  },
+  "views": {
+    "index": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Repository and external boundaries",
+      "id": "index",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1lj1e4q",
+          "parent": null,
+          "source": "project",
+          "target": "jupyter",
+          "label": "[...]",
+          "relations": [
+            "etuhwy",
+            "vm1jjb",
+            "1bseqd7",
+            "d4n2ek"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "6bixjt",
+          "parent": null,
+          "source": "project",
+          "target": "lean",
+          "label": "[...]",
+          "relations": [
+            "147sdil",
+            "1f0rju6",
+            "g5aks0",
+            "1read17"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1ulwnhl",
+          "parent": null,
+          "source": "project",
+          "target": "bwrap",
+          "label": "Runs namespace/bind configuration",
+          "relations": [
+            "1nr3nk0"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1lj1e4q",
+            "6bixjt",
+            "1ulwnhl"
+          ],
+          "title": "Lean Jupyter kernel: implemented architecture",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A Python ipykernel adapter drives a persistent Lean worker through dedicated framed pipes. A JupyterLab extension synchronizes notebook document order and renders DSL output. A separate example DSL depends on the generic worker output API and Mathlib."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "worker/Worker.lean",
+              "jupyterlab_nbdsl/src/index.ts"
+            ],
+            "ownership": "The map follows executable modules, Lake/Python/JS manifests and process calls. Existing architecture prose, issue discussions and proposed protocol revisions were not used to infer behavior. The implemented worker wireProtocol is 1 at this revision.",
+            "sourceRevision": "83c232a7faf009e18f570780496aa2e91efa68b7"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+              "title": "jupyterlab_nbdsl/src/index.ts"
+            }
+          ],
+          "technology": "Python/ipykernel; Lean; TypeScript/JupyterLab",
+          "kind": "repository",
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "jupyter",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1lj1e4q"
+          ],
+          "outEdges": [],
+          "title": "Jupyter runtime",
+          "modelRef": "jupyter",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Jupyter owns kernel messaging, notebook storage, Lab plugin hosting and kernelspec registration."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Jupyter/ipykernel",
+          "kind": "externalService"
+        },
+        {
+          "id": "lean",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "6bixjt"
+          ],
+          "outEdges": [],
+          "title": "Lean/Mathlib toolchain",
+          "modelRef": "lean",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Lean owns parsing/elaboration/kernel checking and olean import/export; Mathlib supplies the example DSL mathematical objects."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Lean/Lake",
+          "kind": "externalProcess"
+        },
+        {
+          "id": "bwrap",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1ulwnhl"
+          ],
+          "outEdges": [],
+          "title": "Bubblewrap isolation",
+          "modelRef": "bwrap",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "External bwrap applies configured filesystem and namespace isolation when requested."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Linux subprocess",
+          "kind": "externalProcess"
+        }
+      ],
+      "hash": "S6vx68ZhL7MJ41z7jLHAkxhcMObyTwu8o3nokQqbwLE"
+    },
+    "subsystems": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "viewOf": "project",
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Major subsystems",
+      "id": "subsystems",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1n6zba6",
+          "parent": null,
+          "source": "project.kernel",
+          "target": "project.document",
+          "label": "Tracks and revalidates notebook prefixes",
+          "relations": [
+            "1xxpfwf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "kv8010",
+          "parent": null,
+          "source": "project.kernel",
+          "target": "project.jupyter_output",
+          "label": "Publishes typed replies",
+          "relations": [
+            "b23xl2"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1gzqp6w",
+          "parent": null,
+          "source": "project.kernel",
+          "target": "project.client",
+          "label": "Executes cells and queries",
+          "relations": [
+            "cycksk"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "17jv3ji",
+          "parent": null,
+          "source": "project.client",
+          "target": "project.python_protocol",
+          "label": "Validates protocol results",
+          "relations": [
+            "18swdpv"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "t28maz",
+          "parent": null,
+          "source": "project.client",
+          "target": "project.framing",
+          "label": "Writes request and reads matched replies",
+          "relations": [
+            "185wzjl"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1dgogt9",
+          "parent": null,
+          "source": "project.client",
+          "target": "project.resolution",
+          "label": "Finds worker and captures Lake environment",
+          "relations": [
+            "35e5xx"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1nt11p2",
+          "parent": null,
+          "source": "project.kernel",
+          "target": "project.python_cache",
+          "label": "Saves successful REPL state",
+          "relations": [
+            "1dwffj9"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "176705h",
+          "parent": null,
+          "source": "project.client",
+          "target": "project.worker",
+          "label": "Starts/reaps persistent worker",
+          "relations": [
+            "1ezpst3"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "pn1zh9",
+          "parent": null,
+          "source": "project.framing",
+          "target": "project.lean_protocol",
+          "label": "Exchanges JSON on dedicated pipes",
+          "relations": [
+            "159ktbh"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "iux7wy",
+          "parent": null,
+          "source": "project.worker",
+          "target": "project.frontend",
+          "label": "Elaborates from selected parent state",
+          "relations": [
+            "2cvpwf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "8u8wb4",
+          "parent": null,
+          "source": "project.worker",
+          "target": "project.queries",
+          "label": "Dispatches completion/inspection",
+          "relations": [
+            "1xb1biv"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "17kgzz7",
+          "parent": null,
+          "source": "project.worker",
+          "target": "project.output_sink",
+          "label": "Drains per-cell output bundles",
+          "relations": [
+            "1ce0epx"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "lcs1nc",
+          "parent": null,
+          "source": "project.python_cache",
+          "target": "project.lean_cache",
+          "label": "Requests olean save/load",
+          "relations": [
+            "6h2fmy"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "jdu756",
+          "parent": null,
+          "source": "project.lab",
+          "target": "project.document",
+          "label": "Synchronizes cells and consumes stale status",
+          "relations": [
+            "1x4122g"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "69ot96",
+          "parent": null,
+          "source": "project.lab",
+          "target": "project.output_sink",
+          "label": "Consumes path MIME payloads emitted by plugin",
+          "relations": [
+            "nf7dkr"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1sxssb2",
+          "parent": null,
+          "source": "project.dsl",
+          "target": "project.output_sink",
+          "label": "Emits transport path MIME bundles",
+          "relations": [
+            "1g6shvi"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1fybhmg",
+          "parent": null,
+          "source": "project.installation",
+          "target": "project.resolution",
+          "label": "Requires existing built worker",
+          "relations": [
+            "1dvjglp"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "iqs4gc",
+          "parent": null,
+          "source": "project.release",
+          "target": "project.lab",
+          "label": "Packages compiled federated extension",
+          "relations": [
+            "j79rc5"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.kernel",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1n6zba6",
+            "kv8010",
+            "1gzqp6w",
+            "1nt11p2"
+          ],
+          "title": "Jupyter kernel orchestration",
+          "modelRef": "project.kernel",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "NbDslKernel handles execution, initialization, interrupt/error replies and restart selection. It chooses REPL execution or document-prefix revalidation from the presence of synchronized cell identities. Language identity and prelude/init settings come from kernelspec environment."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            }
+          ],
+          "kind": "application"
+        },
+        {
+          "id": "project.dsl",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1sxssb2"
+          ],
+          "title": "Example mathematical DSL package",
+          "modelRef": "project.dsl",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "NbDsl is a separate Lake package depending on Mathlib and the worker output library. Its umbrella/prelude imports the definitions below; it is not linked into the generic worker source."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "dsls/nbdsl/NbDsl.lean",
+              "dsls/nbdsl/NbDsl/Notebook.lean",
+              "dsls/nbdsl/lakefile.lean"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl.lean",
+              "title": "dsls/nbdsl/NbDsl.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Notebook.lean",
+              "title": "dsls/nbdsl/NbDsl/Notebook.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/lakefile.lean",
+              "title": "dsls/nbdsl/lakefile.lean"
+            }
+          ],
+          "kind": "library"
+        },
+        {
+          "id": "project.installation",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1fybhmg"
+          ],
+          "title": "Kernelspec installation",
+          "modelRef": "project.installation",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Checks a Lean project and built worker, writes project/prelude/language/init/sandbox settings into kernel.json and delegates user kernelspec registration to Jupyter KernelSpecManager."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/install.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/install.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/install.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.release",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "iqs4gc"
+          ],
+          "title": "Release projection and packaging",
+          "modelRef": "project.release",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "release.toml drives version/toolchain projections; release_projection checks or rewrites Lake/Python/JS versions and generated ReleaseInfo while verifying wire-protocol agreement. Hatchling and Jupyter builder package distinct distributions."
+          },
+          "tags": [
+            "build"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "scripts/release_projection.py",
+              "release.toml",
+              "jupyterlab_nbdsl/package.json"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/scripts/release_projection.py",
+              "title": "scripts/release_projection.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/release.toml",
+              "title": "release.toml"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/package.json",
+              "title": "jupyterlab_nbdsl/package.json"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.jupyter_output",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "kv8010"
+          ],
+          "outEdges": [],
+          "title": "Query and output adaptation",
+          "modelRef": "project.jupyter_output",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Handlers forward completion/inspection to the worker and convert typed replies to Jupyter shapes. Rendering sends diagnostics/sorry notices to streams and MIME bundles as display_data or final execute_result."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/handlers.py",
+              "nbdsl_kernel/nbdsl_kernel/rendering.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/handlers.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/handlers.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/rendering.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/rendering.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.client",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1gzqp6w"
+          ],
+          "outEdges": [
+            "17jv3ji",
+            "t28maz",
+            "1dgogt9",
+            "176705h"
+          ],
+          "title": "Worker process client",
+          "modelRef": "project.client",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "WorkerClient owns the persistent child and replay ledger. The following process, transport and recovery responsibilities share client.py."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.python_cache",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1nt11p2"
+          ],
+          "outEdges": [
+            "lcs1nc"
+          ],
+          "title": "Cache descriptors and recovery choice",
+          "modelRef": "project.python_cache",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Keys cached state by prelude/source ledger and hashes of olean/scope files. Requests save/load, invalidates an uncacheable key, kills a timed-out restore and falls back to source replay. Cache directories are kernel-created temporaries and disabled in sandbox mode."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/worker/cache.py",
+              "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/cache.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/cache.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.lab",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "iqs4gc"
+          ],
+          "outEdges": [
+            "jdu756",
+            "69ot96"
+          ],
+          "title": "JupyterLab extension registration",
+          "modelRef": "project.lab",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Registers Lean and CasDsl editor languages, document synchronization and the structured path MIME renderer with JupyterLab."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "jupyterlab_nbdsl/src/index.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+              "title": "jupyterlab_nbdsl/src/index.ts"
+            }
+          ],
+          "kind": "application"
+        },
+        {
+          "id": "project.python_protocol",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "17jv3ji"
+          ],
+          "outEdges": [],
+          "title": "Typed Python protocol boundary",
+          "modelRef": "project.python_protocol",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Pydantic models and union adapters validate ready, execute, query, cache and document-comm messages. WIRE_PROTOCOL is checked at worker startup."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/protocol.py",
+              "nbdsl_kernel/nbdsl_kernel/worker/errors.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/protocol.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/protocol.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/errors.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/errors.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.framing",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "t28maz"
+          ],
+          "outEdges": [
+            "pn1zh9"
+          ],
+          "title": "Python framed-pipe IO",
+          "modelRef": "project.framing",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "FrameReader reads length-delimited JSON with process-liveness checks. Client writes UTF-8 byte length plus payload. Dedicated protocol FDs keep ordinary Lean stdout/stderr separate from replies."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/worker/frames.py",
+              "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/frames.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/frames.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.resolution",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1dgogt9",
+            "1fybhmg"
+          ],
+          "outEdges": [],
+          "title": "Worker and environment resolution",
+          "modelRef": "project.resolution",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Reads Lake manifest path dependencies before fallback package/build candidates and captures lake env printenv. An explicitly selected but unbuilt path dependency prevents fallback to a stale cached binary."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/resolve.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/resolve.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/resolve.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.worker",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "176705h"
+          ],
+          "outEdges": [
+            "iux7wy",
+            "8u8wb4",
+            "17kgzz7"
+          ],
+          "title": "Lean worker process",
+          "modelRef": "project.worker",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Parses protocol FDs and prelude module, imports the prelude, creates snapshot zero and dispatches requests. It imports generic Worker modules, not the example NbDsl plugin."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            }
+          ],
+          "kind": "application"
+        },
+        {
+          "id": "project.lean_cache",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "lcs1nc"
+          ],
+          "outEdges": [],
+          "title": "Lean environment/scope serialization",
+          "modelRef": "project.lean_cache",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Saves a fresh session module using Lean.writeModule and serializes supported scope/options to JSON. Open scopes or unsupported data return an uncacheable result. Restore imports the cached module and reconstructs command state."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/SessionCache.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/SessionCache.lean",
+              "title": "worker/Worker/SessionCache.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.document",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1n6zba6",
+            "jdu756"
+          ],
+          "outEdges": [],
+          "title": "Document-order state",
+          "modelRef": "project.document",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "DocumentSession receives nbdsl_document comms, stores visible code-cell order/source and source-parent-snapshot records, and broadcasts fresh/stale status. The kernel re-executes changed upstream prefixes before the requested cell."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/document.py",
+              "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/document.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/document.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.lean_protocol",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "pn1zh9"
+          ],
+          "outEdges": [],
+          "title": "Lean framing and wire version",
+          "modelRef": "project.lean_protocol",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Opens inherited file descriptors and reads/writes length-framed JSON. wireProtocol is the protocol compatibility owner; ready also carries Lean/release/PID/snapshot identity."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "worker/Worker/Protocol.lean",
+              "worker/Worker/ReleaseInfo.lean"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Protocol.lean",
+              "title": "worker/Worker/Protocol.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/ReleaseInfo.lean",
+              "title": "worker/Worker/ReleaseInfo.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.frontend",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "iux7wy"
+          ],
+          "outEdges": [],
+          "title": "Cell parsing and elaboration",
+          "modelRef": "project.frontend",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Uses Lean tokenization, Parser.parseCommand and Command.elabCommandTopLevel command by command, retaining environment/scopes/options while clearing request accumulators. Accumulates diagnostics/info trees, rejects in-cell import/#exit and extracts sorry goals. classifyInput supports is_complete."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/Frontend.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Frontend.lean",
+              "title": "worker/Worker/Frontend.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.queries",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "8u8wb4"
+          ],
+          "outEdges": [],
+          "title": "Lean completion and inspection",
+          "modelRef": "project.queries",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Resolves names relative to namespace/open declarations, computes prefix and type-aware dot completions, and produces inspection types/docs from the current Command.State. It delegates expression and type operations to Lean MetaM."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/Query.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Query.lean",
+              "title": "worker/Worker/Query.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.output_sink",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "17kgzz7",
+            "69ot96",
+            "1sxssb2"
+          ],
+          "outEdges": [],
+          "title": "Generic structured output API",
+          "modelRef": "project.output_sink",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "emitOutput appends MIME/data/metadata bundles to an IO.Ref sink; worker execution clears and drains it per request. DSL packages can import Worker.Output without teaching the Python adapter their syntax."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/Output.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Output.lean",
+              "title": "worker/Worker/Output.lean"
+            }
+          ],
+          "kind": "library"
+        },
+        {
+          "id": "project.validation",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Build, conformance and consumer qualification",
+          "modelRef": "project.validation",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Just/CI separate worker, DSL, Python and extension checks. Tests cover framing, lifecycle, restart/cache, document semantics, parsing and MIME rendering. qualify_consumer pins a separate consumer checkout to an exact candidate before building/testing; it is an explicit operational script."
+          },
+          "tags": [
+            "build",
+            "test"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "justfile",
+              "scripts/check.sh",
+              "scripts/qualify_consumer.sh",
+              "conformance/test_semantic.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/justfile",
+              "title": "justfile"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/scripts/check.sh",
+              "title": "scripts/check.sh"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/scripts/qualify_consumer.sh",
+              "title": "scripts/qualify_consumer.sh"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.workflow",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Inherited development scaffolding",
+          "modelRef": "project.workflow",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Installed SpecKit feature/template/prerequisite scripts and integration resources support development. They are independent of notebook runtime state."
+          },
+          "tags": [
+            "build",
+            "upstream"
+          ],
+          "metadata": {
+            "sourcePaths": ".specify/scripts/bash/common.sh",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/.specify/scripts/bash/common.sh",
+              "title": ".specify/scripts/bash/common.sh"
+            }
+          ],
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "L6QjwwRpEDvUTVr4QKryMV19xLSIuJixQrmw_dzJVZ0"
+    },
+    "overview": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Kernel, worker, frontend and plugin boundaries",
+      "id": "overview",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1gzqp6w",
+          "parent": "project",
+          "source": "project.kernel",
+          "target": "project.client",
+          "label": "Executes cells and queries",
+          "relations": [
+            "cycksk"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "176705h",
+          "parent": "project",
+          "source": "project.client",
+          "target": "project.worker",
+          "label": "Starts/reaps persistent worker",
+          "relations": [
+            "1ezpst3"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1oa9963",
+          "parent": null,
+          "source": "project.lab",
+          "target": "jupyter",
+          "label": "Registers four plugins",
+          "relations": [
+            "1bseqd7"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1oqf6fg",
+          "parent": null,
+          "source": "project.dsl",
+          "target": "lean",
+          "label": "Uses Mathlib category definitions",
+          "relations": [
+            "1read17"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "g2dghq",
+          "parent": null,
+          "source": "project.client",
+          "target": "bwrap",
+          "label": "Runs namespace/bind configuration",
+          "relations": [
+            "1nr3nk0"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.kernel",
+            "project.lab",
+            "project.dsl",
+            "project.client",
+            "project.worker"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "1oa9963",
+            "1oqf6fg",
+            "g2dghq"
+          ],
+          "title": "Lean Jupyter kernel: implemented architecture",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A Python ipykernel adapter drives a persistent Lean worker through dedicated framed pipes. A JupyterLab extension synchronizes notebook document order and renders DSL output. A separate example DSL depends on the generic worker output API and Mathlib."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "worker/Worker.lean",
+              "jupyterlab_nbdsl/src/index.ts"
+            ],
+            "ownership": "The map follows executable modules, Lake/Python/JS manifests and process calls. Existing architecture prose, issue discussions and proposed protocol revisions were not used to infer behavior. The implemented worker wireProtocol is 1 at this revision.",
+            "sourceRevision": "83c232a7faf009e18f570780496aa2e91efa68b7"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+              "title": "jupyterlab_nbdsl/src/index.ts"
+            }
+          ],
+          "technology": "Python/ipykernel; Lean; TypeScript/JupyterLab",
+          "kind": "repository",
+          "depth": 1,
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "project.kernel",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1gzqp6w"
+          ],
+          "title": "Jupyter kernel orchestration",
+          "modelRef": "project.kernel",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "NbDslKernel handles execution, initialization, interrupt/error replies and restart selection. It chooses REPL execution or document-prefix revalidation from the presence of synchronized cell identities. Language identity and prelude/init settings come from kernelspec environment."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            }
+          ],
+          "kind": "application"
+        },
+        {
+          "id": "project.lab",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1oa9963"
+          ],
+          "title": "JupyterLab extension registration",
+          "modelRef": "project.lab",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Registers Lean and CasDsl editor languages, document synchronization and the structured path MIME renderer with JupyterLab."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "jupyterlab_nbdsl/src/index.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+              "title": "jupyterlab_nbdsl/src/index.ts"
+            }
+          ],
+          "kind": "application"
+        },
+        {
+          "id": "project.dsl",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1oqf6fg"
+          ],
+          "title": "Example mathematical DSL package",
+          "modelRef": "project.dsl",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "NbDsl is a separate Lake package depending on Mathlib and the worker output library. Its umbrella/prelude imports the definitions below; it is not linked into the generic worker source."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "dsls/nbdsl/NbDsl.lean",
+              "dsls/nbdsl/NbDsl/Notebook.lean",
+              "dsls/nbdsl/lakefile.lean"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl.lean",
+              "title": "dsls/nbdsl/NbDsl.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Notebook.lean",
+              "title": "dsls/nbdsl/NbDsl/Notebook.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/lakefile.lean",
+              "title": "dsls/nbdsl/lakefile.lean"
+            }
+          ],
+          "kind": "library"
+        },
+        {
+          "id": "project.client",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "1gzqp6w"
+          ],
+          "outEdges": [
+            "176705h",
+            "g2dghq"
+          ],
+          "title": "Worker process client",
+          "modelRef": "project.client",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "WorkerClient owns the persistent child and replay ledger. The following process, transport and recovery responsibilities share client.py."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "jupyter",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1oa9963"
+          ],
+          "outEdges": [],
+          "title": "Jupyter runtime",
+          "modelRef": "jupyter",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Jupyter owns kernel messaging, notebook storage, Lab plugin hosting and kernelspec registration."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Jupyter/ipykernel",
+          "kind": "externalService"
+        },
+        {
+          "id": "lean",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1oqf6fg"
+          ],
+          "outEdges": [],
+          "title": "Lean/Mathlib toolchain",
+          "modelRef": "lean",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Lean owns parsing/elaboration/kernel checking and olean import/export; Mathlib supplies the example DSL mathematical objects."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Lean/Lake",
+          "kind": "externalProcess"
+        },
+        {
+          "id": "project.worker",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "176705h"
+          ],
+          "outEdges": [],
+          "title": "Lean worker process",
+          "modelRef": "project.worker",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Parses protocol FDs and prelude module, imports the prelude, creates snapshot zero and dispatches requests. It imports generic Worker modules, not the example NbDsl plugin."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            }
+          ],
+          "kind": "application"
+        },
+        {
+          "id": "bwrap",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "g2dghq"
+          ],
+          "outEdges": [],
+          "title": "Bubblewrap isolation",
+          "modelRef": "bwrap",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "External bwrap applies configured filesystem and namespace isolation when requested."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Linux subprocess",
+          "kind": "externalProcess"
+        }
+      ],
+      "hash": "JgPuxxBvfv7aWVaeBnytZnXM061y6HOqi73vsCXxQ7g"
+    },
+    "execution": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Document and Lean execution",
+      "id": "execution",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1n6zba6",
+          "parent": null,
+          "source": "project.kernel",
+          "target": "project.document",
+          "label": "Tracks and revalidates notebook prefixes",
+          "relations": [
+            "1xxpfwf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "dr3wro",
+          "parent": null,
+          "source": "project.kernel",
+          "target": "project.client.requests",
+          "label": "Executes cells and queries",
+          "relations": [
+            "cycksk"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "mtw2yv",
+          "parent": null,
+          "source": "project.client.requests",
+          "target": "project.framing",
+          "label": "Writes request and reads matched replies",
+          "relations": [
+            "185wzjl"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "pn1zh9",
+          "parent": null,
+          "source": "project.framing",
+          "target": "project.lean_protocol",
+          "label": "Exchanges JSON on dedicated pipes",
+          "relations": [
+            "159ktbh"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "5rx5r7",
+          "parent": null,
+          "source": "project.worker.snapshots",
+          "target": "project.frontend",
+          "label": "Elaborates from selected parent state",
+          "relations": [
+            "2cvpwf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1t52em9",
+          "parent": null,
+          "source": "project.worker.snapshots",
+          "target": "project.queries",
+          "label": "Dispatches completion/inspection",
+          "relations": [
+            "1xb1biv"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1ufla2a",
+          "parent": null,
+          "source": "project.worker.snapshots",
+          "target": "project.output_sink",
+          "label": "Drains per-cell output bundles",
+          "relations": [
+            "1ce0epx"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.kernel",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1n6zba6",
+            "dr3wro"
+          ],
+          "title": "Jupyter kernel orchestration",
+          "modelRef": "project.kernel",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "NbDslKernel handles execution, initialization, interrupt/error replies and restart selection. It chooses REPL execution or document-prefix revalidation from the presence of synchronized cell identities. Language identity and prelude/init settings come from kernelspec environment."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            }
+          ],
+          "kind": "application"
+        },
+        {
+          "id": "project.worker",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.worker.snapshots"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "5rx5r7",
+            "1t52em9",
+            "1ufla2a"
+          ],
+          "title": "Lean worker process",
+          "modelRef": "project.worker",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Parses protocol FDs and prelude module, imports the prelude, creates snapshot zero and dispatches requests. It imports generic Worker modules, not the example NbDsl plugin."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            }
+          ],
+          "kind": "application",
+          "depth": 1
+        },
+        {
+          "id": "project.document",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1n6zba6"
+          ],
+          "outEdges": [],
+          "title": "Document-order state",
+          "modelRef": "project.document",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "DocumentSession receives nbdsl_document comms, stores visible code-cell order/source and source-parent-snapshot records, and broadcasts fresh/stale status. The kernel re-executes changed upstream prefixes before the requested cell."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/document.py",
+              "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/document.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/document.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.client",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.client.requests"
+          ],
+          "inEdges": [
+            "dr3wro"
+          ],
+          "outEdges": [
+            "mtw2yv"
+          ],
+          "title": "Worker process client",
+          "modelRef": "project.client",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "WorkerClient owns the persistent child and replay ledger. The following process, transport and recovery responsibilities share client.py."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem",
+          "depth": 1
+        },
+        {
+          "id": "project.worker.snapshots",
+          "parent": "project.worker",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "5rx5r7",
+            "1t52em9",
+            "1ufla2a"
+          ],
+          "title": "Snapshot DAG and request dispatch",
+          "modelRef": "project.worker.snapshots",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Retains persistent Lean Command.State values with parent and cell identity. Successful cells append snapshots; cancelled/error cells retain the parent and suppress output bundles. Request branches expose execute, queries, session save/load and shutdown behavior."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.client.requests",
+          "parent": "project.client",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "dr3wro"
+          ],
+          "outEdges": [
+            "mtw2yv"
+          ],
+          "title": "Request matching and replay ledger",
+          "modelRef": "project.client.requests",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Assigns request IDs, stashes unmatched replies, enforces deadlines and appends only successful REPL cells to the source ledger. Document execution uses an explicit parent snapshot without appending to that ledger. A failed in-flight execute is reported rather than automatically retried."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.frontend",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "5rx5r7"
+          ],
+          "outEdges": [],
+          "title": "Cell parsing and elaboration",
+          "modelRef": "project.frontend",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Uses Lean tokenization, Parser.parseCommand and Command.elabCommandTopLevel command by command, retaining environment/scopes/options while clearing request accumulators. Accumulates diagnostics/info trees, rejects in-cell import/#exit and extracts sorry goals. classifyInput supports is_complete."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/Frontend.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Frontend.lean",
+              "title": "worker/Worker/Frontend.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.queries",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1t52em9"
+          ],
+          "outEdges": [],
+          "title": "Lean completion and inspection",
+          "modelRef": "project.queries",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Resolves names relative to namespace/open declarations, computes prefix and type-aware dot completions, and produces inspection types/docs from the current Command.State. It delegates expression and type operations to Lean MetaM."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/Query.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Query.lean",
+              "title": "worker/Worker/Query.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.output_sink",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1ufla2a"
+          ],
+          "outEdges": [],
+          "title": "Generic structured output API",
+          "modelRef": "project.output_sink",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "emitOutput appends MIME/data/metadata bundles to an IO.Ref sink; worker execution clears and drains it per request. DSL packages can import Worker.Output without teaching the Python adapter their syntax."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/Output.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Output.lean",
+              "title": "worker/Worker/Output.lean"
+            }
+          ],
+          "kind": "library"
+        },
+        {
+          "id": "project.framing",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "mtw2yv"
+          ],
+          "outEdges": [
+            "pn1zh9"
+          ],
+          "title": "Python framed-pipe IO",
+          "modelRef": "project.framing",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "FrameReader reads length-delimited JSON with process-liveness checks. Client writes UTF-8 byte length plus payload. Dedicated protocol FDs keep ordinary Lean stdout/stderr separate from replies."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/worker/frames.py",
+              "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/frames.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/frames.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.lean_protocol",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "pn1zh9"
+          ],
+          "outEdges": [],
+          "title": "Lean framing and wire version",
+          "modelRef": "project.lean_protocol",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Opens inherited file descriptors and reads/writes length-framed JSON. wireProtocol is the protocol compatibility owner; ready also carries Lean/release/PID/snapshot identity."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "worker/Worker/Protocol.lean",
+              "worker/Worker/ReleaseInfo.lean"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Protocol.lean",
+              "title": "worker/Worker/Protocol.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/ReleaseInfo.lean",
+              "title": "worker/Worker/ReleaseInfo.lean"
+            }
+          ],
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "6PQ-85meWaeOrRMdjEvAGgJQY_PEZY5ePJ_46uQ50iE"
+    },
+    "recovery": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Process cancellation and session recovery",
+      "id": "recovery",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "zm8eud",
+          "parent": "project.client",
+          "source": "project.client.process",
+          "target": "project.client.isolation",
+          "label": "Optionally wraps launch command",
+          "relations": [
+            "1twmbbk"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "hkpo8",
+          "parent": "project",
+          "source": "project.client.process",
+          "target": "project.resolution",
+          "label": "Finds worker and captures Lake environment",
+          "relations": [
+            "35e5xx"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "lcs1nc",
+          "parent": "project",
+          "source": "project.python_cache",
+          "target": "project.lean_cache",
+          "label": "Requests olean save/load",
+          "relations": [
+            "6h2fmy"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "vzg5bo",
+          "parent": null,
+          "source": "project.client.isolation",
+          "target": "bwrap",
+          "label": "Runs namespace/bind configuration",
+          "relations": [
+            "1nr3nk0"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.client",
+            "project.resolution",
+            "project.python_cache",
+            "project.worker.cancel",
+            "project.lean_cache"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "vzg5bo"
+          ],
+          "title": "Lean Jupyter kernel: implemented architecture",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A Python ipykernel adapter drives a persistent Lean worker through dedicated framed pipes. A JupyterLab extension synchronizes notebook document order and renders DSL output. A separate example DSL depends on the generic worker output API and Mathlib."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "worker/Worker.lean",
+              "jupyterlab_nbdsl/src/index.ts"
+            ],
+            "ownership": "The map follows executable modules, Lake/Python/JS manifests and process calls. Existing architecture prose, issue discussions and proposed protocol revisions were not used to infer behavior. The implemented worker wireProtocol is 1 at this revision.",
+            "sourceRevision": "83c232a7faf009e18f570780496aa2e91efa68b7"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/__main__.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/__main__.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+              "title": "jupyterlab_nbdsl/src/index.ts"
+            }
+          ],
+          "technology": "Python/ipykernel; Lean; TypeScript/JupyterLab",
+          "kind": "repository",
+          "depth": 2,
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "project.client",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.client.process",
+            "project.client.isolation",
+            "project.client.requests"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "hkpo8",
+            "vzg5bo"
+          ],
+          "title": "Worker process client",
+          "modelRef": "project.client",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "WorkerClient owns the persistent child and replay ledger. The following process, transport and recovery responsibilities share client.py."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem",
+          "depth": 1
+        },
+        {
+          "id": "project.client.process",
+          "parent": "project.client",
+          "level": 2,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "zm8eud",
+            "hkpo8"
+          ],
+          "title": "Process ownership and cancellation",
+          "modelRef": "project.client.process",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Creates dedicated request/reply pipes, captures stdout/stderr on pump threads, launches a new process session, checks the ready PID and protocol, and owns cleanup. Interrupt first sends a matching cancel request, then kills/reaps the process group when the grace period expires."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.client.isolation",
+          "parent": "project.client",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "zm8eud"
+          ],
+          "outEdges": [
+            "vzg5bo"
+          ],
+          "title": "Optional Bubblewrap policy adapter",
+          "modelRef": "project.client.isolation",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "NBDSL_SANDBOX=1 builds a bwrap command with read-only project/toolchain/dependency binds, private tmpfs, network/PID namespace isolation and die-with-parent. Host PID discovery uses psutil. The OS sandbox is external; ordinary mode has no such wrapping."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.client.requests",
+          "parent": "project.client",
+          "level": 2,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Request matching and replay ledger",
+          "modelRef": "project.client.requests",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Assigns request IDs, stashes unmatched replies, enforces deadlines and appends only successful REPL cells to the source ledger. Document execution uses an explicit parent snapshot without appending to that ledger. A failed in-flight execute is reported rather than automatically retried."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/client.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/client.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/client.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.resolution",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "hkpo8"
+          ],
+          "outEdges": [],
+          "title": "Worker and environment resolution",
+          "modelRef": "project.resolution",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Reads Lake manifest path dependencies before fallback package/build candidates and captures lake env printenv. An explicitly selected but unbuilt path dependency prevents fallback to a stale cached binary."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "nbdsl_kernel/nbdsl_kernel/worker/resolve.py",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/resolve.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/resolve.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.python_cache",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "lcs1nc"
+          ],
+          "title": "Cache descriptors and recovery choice",
+          "modelRef": "project.python_cache",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Keys cached state by prelude/source ledger and hashes of olean/scope files. Requests save/load, invalidates an uncacheable key, kills a timed-out restore and falls back to source replay. Cache directories are kernel-created temporaries and disabled in sandbox mode."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/worker/cache.py",
+              "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/worker/cache.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/worker/cache.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/kernel.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/kernel.py"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.worker.cancel",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Out-of-band cancellation and queue lifecycle",
+          "modelRef": "project.worker.cancel",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A dedicated reader handles cancel frames by setting the in-flight IO.CancelToken; ordinary requests enter Std.CloseableChannel for serial dispatch. Reader completion/failure closes the queue so the main task exits."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker.lean",
+              "title": "worker/Worker.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "bwrap",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "vzg5bo"
+          ],
+          "outEdges": [],
+          "title": "Bubblewrap isolation",
+          "modelRef": "bwrap",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "External bwrap applies configured filesystem and namespace isolation when requested."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "Linux subprocess",
+          "kind": "externalProcess"
+        },
+        {
+          "id": "project.lean_cache",
+          "parent": "project",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "lcs1nc"
+          ],
+          "outEdges": [],
+          "title": "Lean environment/scope serialization",
+          "modelRef": "project.lean_cache",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Saves a fresh session module using Lean.writeModule and serializes supported scope/options to JSON. Open scopes or unsupported data return an uncacheable result. Restore imports the cached module and reconstructs command state."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/SessionCache.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/SessionCache.lean",
+              "title": "worker/Worker/SessionCache.lean"
+            }
+          ],
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "apYYPytrhLkm_nCF05a20_HuXEqzE-V_LlgwWQR7yaE"
+    },
+    "extension": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Example DSL and Lab rendering",
+      "id": "extension",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1rrowbw",
+          "parent": "project.dsl",
+          "source": "project.dsl.syntax",
+          "target": "project.dsl.carriers",
+          "label": "Elaborates category object declarations",
+          "relations": [
+            "16idlpv"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "13bpgqe",
+          "parent": "project.dsl",
+          "source": "project.dsl.syntax",
+          "target": "project.dsl.registry",
+          "label": "Registers and resolves functor/predicate paths",
+          "relations": [
+            "b5wnmw"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "lv5qnd",
+          "parent": null,
+          "source": "project.dsl.syntax",
+          "target": "project.output_sink",
+          "label": "Emits transport path MIME bundles",
+          "relations": [
+            "1g6shvi"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "dbr2ju",
+          "parent": null,
+          "source": "project.lab.paths",
+          "target": "project.output_sink",
+          "label": "Consumes path MIME payloads emitted by plugin",
+          "relations": [
+            "nf7dkr"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.dsl",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.dsl.syntax",
+            "project.dsl.carriers",
+            "project.dsl.registry"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "lv5qnd"
+          ],
+          "title": "Example mathematical DSL package",
+          "modelRef": "project.dsl",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "NbDsl is a separate Lake package depending on Mathlib and the worker output library. Its umbrella/prelude imports the definitions below; it is not linked into the generic worker source."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "dsls/nbdsl/NbDsl.lean",
+              "dsls/nbdsl/NbDsl/Notebook.lean",
+              "dsls/nbdsl/lakefile.lean"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl.lean",
+              "title": "dsls/nbdsl/NbDsl.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Notebook.lean",
+              "title": "dsls/nbdsl/NbDsl/Notebook.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/lakefile.lean",
+              "title": "dsls/nbdsl/lakefile.lean"
+            }
+          ],
+          "kind": "library",
+          "depth": 1
+        },
+        {
+          "id": "project.lab",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.lab.languages",
+            "project.lab.document",
+            "project.lab.paths",
+            "project.lab.bundle"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "dbr2ju"
+          ],
+          "title": "JupyterLab extension registration",
+          "modelRef": "project.lab",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Registers Lean and CasDsl editor languages, document synchronization and the structured path MIME renderer with JupyterLab."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "jupyterlab_nbdsl/src/index.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/index.ts",
+              "title": "jupyterlab_nbdsl/src/index.ts"
+            }
+          ],
+          "kind": "application",
+          "depth": 1
+        },
+        {
+          "id": "project.dsl.syntax",
+          "parent": "project.dsl",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1rrowbw",
+            "13bpgqe",
+            "lv5qnd"
+          ],
+          "title": "Command elaborators",
+          "modelRef": "project.dsl.syntax",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "prefer registers a functor; #home and #methods inspect registered declarations; #via resolves and emits a transport-path bundle. predicate and let syntax elaborate into ordinary Lean declarations."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "dsls/nbdsl/NbDsl/Syntax.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Syntax.lean",
+              "title": "dsls/nbdsl/NbDsl/Syntax.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.lab.languages",
+          "parent": "project.lab",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Lean/CasDsl highlighting",
+          "modelRef": "project.lab.languages",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "CodeMirror StreamLanguage parsers tokenize Lean and CasDsl cell syntax. Lean DSL keywords come from the settings registry; this is editor highlighting, not execution or proof checking."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "jupyterlab_nbdsl/src/lean4.ts",
+              "jupyterlab_nbdsl/src/casdsl.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/lean4.ts",
+              "title": "jupyterlab_nbdsl/src/lean4.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/casdsl.ts",
+              "title": "jupyterlab_nbdsl/src/casdsl.ts"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.lab.document",
+          "parent": "project.lab",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Notebook synchronization and stale indicators",
+          "modelRef": "project.lab.document",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Tracks notebook panels and shared-model changes, debounces document messages, sends immediately before executionScheduled and rebuilds comms after restart. Validated status replies update stale CSS classes."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "jupyterlab_nbdsl/src/document.ts",
+              "jupyterlab_nbdsl/src/documentMessage.ts",
+              "jupyterlab_nbdsl/src/staleStatus.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/document.ts",
+              "title": "jupyterlab_nbdsl/src/document.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/documentMessage.ts",
+              "title": "jupyterlab_nbdsl/src/documentMessage.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/staleStatus.ts",
+              "title": "jupyterlab_nbdsl/src/staleStatus.ts"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.lab.paths",
+          "parent": "project.lab",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "dbr2ju"
+          ],
+          "title": "Structured path renderer",
+          "modelRef": "project.lab.paths",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Parses application/vnd.nbdsl.path+json and builds DOM functor-chain output with a fallback node for unsupported data. Registers a safe MIME factory above text/plain priority."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "jupyterlab_nbdsl/src/pathRenderer.ts",
+              "jupyterlab_nbdsl/src/pathData.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/pathRenderer.ts",
+              "title": "jupyterlab_nbdsl/src/pathRenderer.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/src/pathData.ts",
+              "title": "jupyterlab_nbdsl/src/pathData.ts"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.dsl.carriers",
+          "parent": "project.dsl",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "1rrowbw"
+          ],
+          "outEdges": [],
+          "title": "Category and object declarations",
+          "modelRef": "project.dsl.carriers",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Defines the LargeCat/Object surface and example Sets, Groups and forgetful functor using Mathlib category-theory objects."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "dsls/nbdsl/NbDsl/Basic.lean",
+              "dsls/nbdsl/NbDsl/Std.lean"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Basic.lean",
+              "title": "dsls/nbdsl/NbDsl/Basic.lean"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Std.lean",
+              "title": "dsls/nbdsl/NbDsl/Std.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.dsl.registry",
+          "parent": "project.dsl",
+          "level": 1,
+          "children": [],
+          "inEdges": [
+            "13bpgqe"
+          ],
+          "outEdges": [],
+          "title": "Preferred functor and predicate registries",
+          "modelRef": "project.dsl.registry",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Persistent Lean environment extensions store preferred functors and category predicates. objectHome/functorEndpoints inspect declarations; resolvePath traverses registered preferred edges."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "dsls/nbdsl/NbDsl/Registry.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/dsls/nbdsl/NbDsl/Registry.lean",
+              "title": "dsls/nbdsl/NbDsl/Registry.lean"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.lab.bundle",
+          "parent": "project.lab",
+          "level": 1,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Generated distributable extension",
+          "modelRef": "project.lab.bundle",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Tracks compiled federated JS, copied schemas, Python extension discovery and package metadata used for installation. These are distribution projections of the extension, not independent authored features."
+          },
+          "tags": [
+            "generated"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "jupyterlab_nbdsl/jupyterlab_nbdsl/__init__.py",
+              "jupyterlab_nbdsl/jupyterlab_nbdsl/labextension/package.json"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/jupyterlab_nbdsl/__init__.py",
+              "title": "jupyterlab_nbdsl/jupyterlab_nbdsl/__init__.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/jupyterlab_nbdsl/jupyterlab_nbdsl/labextension/package.json",
+              "title": "jupyterlab_nbdsl/jupyterlab_nbdsl/labextension/package.json"
+            }
+          ],
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.output_sink",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "lv5qnd",
+            "dbr2ju"
+          ],
+          "outEdges": [],
+          "title": "Generic structured output API",
+          "modelRef": "project.output_sink",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "emitOutput appends MIME/data/metadata bundles to an IO.Ref sink; worker execution clears and drains it per request. DSL packages can import Worker.Output without teaching the Python adapter their syntax."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "worker/Worker/Output.lean",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/worker/Worker/Output.lean",
+              "title": "worker/Worker/Output.lean"
+            }
+          ],
+          "kind": "library"
+        },
+        {
+          "id": "project.jupyter_output",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Query and output adaptation",
+          "modelRef": "project.jupyter_output",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Handlers forward completion/inspection to the worker and convert typed replies to Jupyter shapes. Rendering sends diagnostics/sorry notices to streams and MIME bundles as display_data or final execute_result."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "nbdsl_kernel/nbdsl_kernel/handlers.py",
+              "nbdsl_kernel/nbdsl_kernel/rendering.py"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/handlers.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/handlers.py"
+            },
+            {
+              "url": "https://github.com/dzackgarza/lean-jupyter-kernel/blob/83c232a7faf009e18f570780496aa2e91efa68b7/nbdsl_kernel/nbdsl_kernel/rendering.py",
+              "title": "nbdsl_kernel/nbdsl_kernel/rendering.py"
+            }
+          ],
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "Fjh5m8XemZsdFC7AW-6Lukd81rRqsTZyfuIRYkeH_a0"
+    }
+  },
+  "deployments": {
+    "elements": {},
+    "relations": {}
+  },
+  "imports": {},
+  "manualLayouts": {}
+}

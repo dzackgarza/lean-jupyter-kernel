@@ -1,0 +1,8 @@
+{
+  "$schema": "https://likec4.dev/schemas/config.json",
+  "name": "lean-jupyter-kernel",
+  "title": "Lean Jupyter kernel: implemented architecture architecture",
+  "metadata": {
+    "description": "Source-derived semantic architecture at 83c232a7faf009e18f570780496aa2e91efa68b7"
+  }
+}

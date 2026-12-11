@@ -1,5 +1,7 @@
 # lean-jupyter-kernel
 
+[Architecture map](ARCHITECTURE.md) — implemented subsystems, source references, diagrams and machine-readable model.
+
 A Jupyter kernel that runs Lean 4 cells against a persistent worker process.
 Cells are ordinary Lean — the kernel never interprets DSL syntax.
 Completion, hover, diagnostics, and document-order semantics are asked of the
