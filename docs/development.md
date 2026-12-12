@@ -19,7 +19,7 @@ registration (owned by that tooling, not by hand).
 ```bash
 just cache        # mathlib prebuilt oleans (dsls/nbdsl)
 just build        # worker exe (seconds) + NbDsl (fast once cache is in)
-just test         # the full commit gate, see below
+just test         # complete product acceptance, see below
 ```
 
 `just test` = both builds → Lean no-sorry scan over both packages → the
@@ -27,14 +27,23 @@ just test         # the full commit gate, see below
 global ai-review-ci **strict mypy** over `nbdsl_kernel` → the protocol
 roundtrip. Test tiers, the commit and push cadence, test-run logs and
 timing records follow articles E1 to E7 of the
-[constitution](../.specify/memory/constitution.md): the commit hook runs
-tier 1 only, and the full gate runs at milestones. Targeted runs are fine
-while iterating.
+[constitution](../.specify/memory/constitution.md). The configured commit and push hooks
+delegate to the installed shared commands `ai-review-ci local-check --scope staged` and
+`ai-review-ci local-check --scope push`; they inspect the real Git candidate without a
+build, dependency installation or test suite. Tier 1 remains the complete focused
+development check with its unchanged 300-second limit. Full product and consumer
+acceptance remains required in CI and at implementation and release handoffs. The
+existing worker, NbDsl, installed-notebook, frontend and consumer CI jobs remain in place.
 
 Note the QC stanza situation: this is a polyglot monorepo and ai-review-ci's
 doctor has no profile for that, so the repo declares no `ai_review_ci_*`
 contract and calls the private `_mypy` recipe directly
-(ai-review-ci#353 tracks the gap).
+([ai-review-ci#353](https://github.com/dzackgarza/ai-review-ci/issues/353) tracks the full
+CI-profile gap). The published local-check command is independent of that profile and
+is the supported local hook interface. Do not declare a false whole-repository profile.
+The abstract-object specimen can declare axioms; adopting the full shared Lean CI profile
+also requires its actual project-supplied axiom budget. The existing product checks are
+retained while that separate profile work remains open.
 
 Worker-heavy checks use the shared `NBDSL_CONFORMANCE_LOCK` and export
 `LEAN_NUM_THREADS=1`. Serialize heavy jobs rather than overlapping them with

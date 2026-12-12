@@ -284,8 +284,10 @@ from these steps.
   environment, input and phases. ([KS] FR-043, SC-016; constitution E6, E7.)
 - **FR-015 — Toolchain alignment.** The worker and `dsls/nbdsl` build with the Lean toolchain and
   Mathlib revision that lean-cas-dsl `main` pins. (Constitution J9.)
-- **FR-016 — Tier-1 commit gate.** The commit hook runs tier 1 (constitution E1) within 300
-  seconds; the full gate runs at push. (Constitution E1, E4.)
+- **FR-016 — Focused tier and shared local hooks.** The complete tier-1 development check
+  runs within 300 seconds (constitution E1). Commit and push hooks use the installed shared
+  staged/outgoing syntax commands; complete product and consumer gates remain required in
+  push-triggered CI and at implementation milestones and handoffs. (Constitution E1, E4.)
 - **FR-017 — Lean commands in cells.** An ordinary Lean command in a cell elaborates as Lean in the
   environment of the session, through the plugin, and changes the plugin state only through the
   declarations that it adds. ([KS] FR-140; [KT] T347.)

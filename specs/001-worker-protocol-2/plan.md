@@ -11,7 +11,9 @@ cancels through one commit/cancel gate, reports drain and forced invalidation, p
 batches once, and never restarts or replays. Most of this exists in eight local commits that
 `origin` does not have. The plan lands them on `main`, closes the gaps against the
 specification, aligns the toolchain with lean-cas-dsl, and adds logs, timing records and a
-tier-1 commit gate. Ordinary Lean commands run in cells (FR-017). After the release that
+complete tier-1 development check. Local hooks use the shared staged/outgoing syntax
+commands; full product acceptance remains at CI and implementation milestones. Ordinary
+Lean commands run in cells (FR-017). After the release that
 lean-cas-dsl locks, a separate JupyterLab channel gives Lean notebook cells the Lean language
 server (User Story 7, issue #20), outside the notebook unit and never on the CAS kernelspec.
 
@@ -66,7 +68,7 @@ server (User Story 7, issue #20), outside the notebook unit and never on the CAS
 | FR-013 display once | `nbdsl_kernel/nbdsl_kernel/cas_display.py`, `rendering.py`, `handlers.py` | Implemented (23e0728, c914cd1) | T010 tests the one-emission rule end to end |
 | FR-014 logs, timing | `nbdsl_kernel/tests/conftest.py` (new), `nbdsl_kernel/tests/roundtrip.py`, `worker/Worker.lean`, `worker/client.py`, `records/` (new) | Missing | T002, T011 |
 | FR-015 toolchain | `release.toml`, `worker/lean-toolchain`, `dsls/nbdsl/lean-toolchain`, `dsls/nbdsl/lakefile.lean`, both `lake-manifest.json`, `worker/` sources that the toolchain change breaks | Missing | T004 |
-| FR-016 tier-1 gate | `justfile` (`test-commit`, `test-push`, a new `test-tier1`), `docs/development.md` | Missing | T002 |
+| FR-016 focused tier and shared hooks | `justfile` (`test-commit`, `test-push`, a new `test-tier1`), `docs/development.md` | Missing | T002 |
 | FR-017 Lean commands in cells | `worker/Worker/Frontend.lean`, `worker/Worker.lean` (`execute`), `worker/Worker/NativeSession.lean` | Not established | T015 |
 | FR-018, FR-019 language-server channel | `jupyterlab_nbdsl/src/` (a new channel module and the infoview panel), `jupyterlab_nbdsl/package.json`, `jupyterlab_nbdsl/ui-tests/` (new) | Missing | T016, T017 |
 | FR-020 contribution lessons | `CONTRIBUTING.md` (new), `docs/development.md`, `AGENTS.md` | Missing | T001 |
@@ -111,7 +113,7 @@ lacks: 819849d "fix: elaborate trivia-only notebook cells as no-ops (#21)", whic
 
 Landing (T003): merge `origin/main` into the branch with a forward merge commit, resolve the
 conflicts in favour of protocol 2 and of the constitution, run the repository QC gate `just test`,
-and push the result to `main` as a fast-forward. T002 then adds the tier-1 gate on `main`, where
+and push the result to `main` as a fast-forward. T002 then completes the recorded tier-1 development check on `main`, where
 the native plugin and its tier-1 client tests are present after the landing. No commit is rewritten, so fb03325 becomes reachable from
 `main` and the kernel lock resolves on GitHub.
 

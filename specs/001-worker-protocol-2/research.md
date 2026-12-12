@@ -71,8 +71,11 @@ adds the new records. **Source**: constitution E6, E7; [KS] SC-016.
 
 **Decision**: `just test-tier1` runs the mathlib-free worker build, the boundary grep, the
 no-`sorry` scan of `worker/`, strict mypy, the core-only roundtrip and the tier-1 pytest files
-of the plan. `test-commit` runs `test-tier1`. `test-push` and `test-ci` run `test`. **Source**:
-constitution E1, E4.
+of the plan, with the unchanged 300-second limit. The installed shared `local-check`
+command checks staged source at commit and outgoing committed source at push. The
+complete `test` remains the `test-ci` dependency; full product and consumer acceptance
+remains at CI and implementation milestones. **Source**: constitution E1, E4 and
+[the public shared command](https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/README.md#qc-contract).
 
 ## R8. Toolchain target
 

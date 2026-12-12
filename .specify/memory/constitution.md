@@ -32,7 +32,8 @@ Story 7, scenario 2; FR-035).
 
 ### J2. The worker is language-agnostic; a language enters through the plugin boundary
 
-Nothing under `worker/` imports a language module. The commit gate fails on such an import. A
+Nothing under `worker/` imports a language module. The tier-1 boundary check and full product
+gate fail on such an import. A
 language is a plugin, and its manifest is one Lean module name. A plugin keeps its semantic state
 in the `Environment`, never in a module-level `IO.Ref`. A plugin never writes to stdout framing
 or to the control file descriptors. (`docs/plugins.md:3-5`, `:11-13`, `:28-29`, `:38`;
@@ -147,8 +148,25 @@ reused.
 
 ### E4. Feedback cadence
 
-Feedback loops of ten minutes or more are minimized. The commit hook runs tier 1 only. Tiers 2
-and 3 run at milestones: at a push, at the end of a batch of tasks, or at a handoff.
+The shared QC owner defines local hook scopes. The private `test-commit` recipe delegates to
+`ai-review-ci local-check --scope staged`; `test-push` delegates to
+`ai-review-ci local-check --scope push`. These checks inspect the actual candidate Git
+index or outgoing committed trees. They install no dependencies and run no build, test suite,
+type analysis or performance check. The configured global hooks retain their open-run,
+staged-comment and timing checks.
+
+Tier 1 remains the complete focused development check of E1, with its unchanged 300-second
+limit. Full tiers 2 and 3 remain required at implementation milestones, at the end of an
+implementation task batch, and at product or consumer handoff. Push-triggered CI retains the
+full worker, NbDsl, installed-notebook, frontend and compatible-consumer checks. The existing
+`test` and `test-ci` product gates remain complete. A product task or release cannot close
+without its required real acceptance; a planning-document commit establishes no product result.
+The complete consumer tier runs against its declared compatible dependency tuple.
+
+This cadence follows the shared [QC constitution R5][qc-constitution] and
+[installed local-check contract][qc-local-check]. The unresolved polyglot CI-profile work in
+[ai-review-ci#353][qc-polyglot] does not require a private local checker or a false profile
+declaration: the published local command is independent of the full CI profile.
 
 ### E5. Platform scope
 
@@ -201,4 +219,8 @@ specification, plan and task list into agreement through `speckit-specify`, `spe
 redefined article, MINOR for a new article or a material expansion, PATCH for wording. A review
 of a change checks it against every article that the change touches.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-05
+**Version**: 3.0.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-12
+
+[qc-constitution]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/.specify/memory/constitution.md#r5-gate-tiers-have-fixed-scopes
+[qc-local-check]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/README.md#qc-contract
+[qc-polyglot]: https://github.com/dzackgarza/ai-review-ci/issues/353
