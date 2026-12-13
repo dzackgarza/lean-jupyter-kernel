@@ -60,8 +60,11 @@ constitution E6 and J7.
 
 ## R6. Test-run logs and timing records
 
-**Decision**: a pytest plugin in `nbdsl_kernel/tests/conftest.py` and the roundtrip driver
-write `records/test-runs/<run-id>/log.txt` and `records/timing/<run-id>.jsonl`. `run-id` is the
+**Decision**: the pytest plugin in `nbdsl_kernel/tests/conftest.py` and the roundtrip
+driver supply their actual events to the published shared AI000 T001/QC000 T009
+recorder, reader and durable publication interface before their first real run.
+That same route writes `records/test-runs/<run-id>/log.txt` and
+`records/timing/<run-id>.jsonl`; this repository adds no second timing writer. `run-id` is the
 UTC time `YYYYMMDDTHHMMSSZ` and the short revision. A timing line holds `run_id`, `revision`,
 `dirty`, `environment` (`lean`, `python`, `host`, container image digest), `test`, `input`, and
 `setup_ms`, `fixture_ms`, `construction_ms`, `nested_ms`, `total_ms`. The commit of a milestone
@@ -103,13 +106,28 @@ and the plugin oleans), E1 (tier 3 uses a real `KernelSession`) and E5; lean-cas
 "Source location"; the digest gap G6; `.github/workflows/ci.yml` (Sage 10.7 through micromamba for
 the `sage -python` start of the frozen consumer baseline).
 
+## Current design reconciliation of R8–R10
+
+The complete historical 4.36 T004/T012/T014 route remains binding. R9's BASELINE is
+the consumer, distinct from the candidate-worker argument and script/conformance
+checkout. The immutable c1e8375/4c6feda4.32 regression is a separate source route.
+Current002 T008 publishes a newly qualified generic tuple; the completed CAS173
+adapter precedes its installed T001 consumer. See the [exact route design](../002-cas-public-session/research.md#executable-compatible-historical-and-current-qualification).
+
+The amended Work order and [full dependency table](tasks.md#dependencies) preserve
+all 17 tasks while replacing total document order. G includes ordinary commands T015,
+inert inspection T006 and T001 before source publication. T016/T017 retain complete
+independent P3 acceptance after T011 and ready higher-priority work; their former
+after-T014 position was scheduling rather than a semantic prerequisite.
+
 ## R10. The Lean language server of issue #20
 
 **Decision**: the language server serves the Lean cells of the `nbdsl` kernelspec and of the
 native session through a JupyterLab channel that hosts the upstream infoview (FR-018). It is not a
 task of the notebook unit, and it is off on `casdsl` (FR-019). Its tasks T016 (the spike of the
-two adapters, plan "The Lean language server") and T017 follow T014, so that the release that
-lean-cas-dsl T093 locks needs neither of them; their input is T011, whose worker log observes that
+two adapters, plan "The Lean language server") and T017 retain complete independent
+P3 acceptance after T011 under the explicit Work-order amendment; the release that
+lean-cas-dsl T093 locks needs neither of them. T011's worker log observes that
 the channel sends nothing to the worker.
 **Source**: issue #20 and its comment of 2026-10-25 (the infoview host API `EditorApi` and
 `InfoviewApi`, the RPC session that the host keeps alive, the separating two-cell specimen; the
@@ -132,3 +150,14 @@ command elaborates in the environment of the parent snapshot and its declaration
 committed snapshot like any other cell result. T015 checks it through the native plugin, the
 language of tier 1, and the CAS plugin receives the same worker path (K:T347).
 **Source**: [KS] FR-140; [KT] T347 (its files include `worker/Worker.lean` of this repository).
+
+## Protocol-2 installed conformance reconciliation
+
+The actual c914cd1 installed gate runs two obsolete positive replay blocks in
+`conformance/test_semantic.py`, although its kernel/client refuse implicit restoration.
+Feature001 T003 owns their complete loss/explicit-fresh-session migration before its
+full gate. T005 updates the retained old-snapshot status oracle with its explicit-parent
+change; T009 removes the forbidden API test invocation while preserving actual no-replay
+controls. Historical T012 and current002 qualification retain complete CAS journeys;
+only immutable protocol-1 archive regression keeps the old oracle. Exact sources and
+fixed outcomes are in [the current design](../002-cas-public-session/research.md#protocol-2-conformance-before-the-first-product-gate).

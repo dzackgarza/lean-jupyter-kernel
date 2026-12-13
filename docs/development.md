@@ -53,6 +53,13 @@ package subsystem.
 
 ## Test suites — what proves what
 
+The descriptions below inventory the retained baseline suite. Its replay/cache
+expectations belong only to the immutable protocol-1 archive. Feature001 T003
+migrates the complete installed protocol-2 loss/fresh-session controls before its
+product gate; T013 reconciles the corresponding current documentation. The
+[current route design](../specs/002-cas-public-session/research.md#protocol-2-conformance-before-the-first-product-gate)
+fixes those distinct expectations without claiming the migration implemented.
+
 | Suite | Runs | Proves |
 | --- | --- | --- |
 | `nbdsl_kernel/tests/roundtrip.py` | bare worker, raw JSON (stdlib only) | the wire protocol itself: framing, atomicity/rollback (incl. registry state), cross-cell scope state, Unicode columns, stdout isolation, multi-command message/sorry accumulation, sorries, DSL sequence + structured output, predicates, is_complete, completion (prefix + dot), hover, cooperative cancel timing, clean shutdown. **Independent oracle: keep its codec duplicated, never import the client's.** |
@@ -109,3 +116,12 @@ plus frozen-consumer qualification with concrete Sage/Jupyter gates), and
   (interpreted loop, killpg only) from IO-thrashing (`filemap_fault`,
   check disk).
 - The owned child is `nbdsl_worker` itself (after capturing `lake env`); kill the process group, not a wrapper pid.
+
+## Planned matching consumer qualification
+
+The [complete source routes](../specs/002-cas-public-session/research.md#executable-compatible-historical-and-current-qualification)
+retain the immutable 4.32 archive regression, full historical 4.36 release, current
+generic worker/NbDsl producer and current installed CAS after the completed adapter.
+Use each route's own script/conformance checkout, candidate-worker SHA and separate
+consumer SHA. Current generic checks do not discharge historical or installed-CAS
+acceptance. Every complete CI/product gate remains; these plans claim no test result.

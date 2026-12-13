@@ -1,7 +1,38 @@
 # Implementation Plan: Worker protocol 2 and the notebook client
 
+Use the actual current timing tuple from shared QC000 T009. The retained
+immutable4.32 archive regression owned by feature001 T003 consumes the
+compatible native observation release from lean4 feature001 T008 before that
+archive's first use. The same native owner qualifies preserved4.36 before
+feature001 T004, then historical T012/T014, uses it. Current feature002 T008
+consumes T172's actual compiler/build tuple and its compatible native release;
+it does not relabel generic protocol2 work as the archived4.32 implementation.
+These caller-specific prerequisites leave CAS T172 independent of older pins.
+
 **Branch**: none (work lands on `main`) | **Date**: 2026-11-25 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification `specs/001-worker-protocol-2/spec.md`
+
+## Current consumer and external ownership
+
+The source observations and lean-cas-dsl pins below are this feature's historical baseline,
+not assertions about current cas-dsl. Its generic worker requirements remain due.
+[Feature 002](../002-cas-public-session/plan.md) owns current CAS integration after cas-dsl
+T172 and selects the actual compatible tuple. External prerequisites are delivered by
+separate implementers in their owning repositories under owner-local decomposed tasks.
+The complete generic closure is T001/T003/T002/T005/T015/T006/T007/T008/T009/T010/
+T011/T013. Its frontier is T002/T006/T013/T015 with every predecessor, including
+T001 before source publication. The explicit constitution/task-order amendment
+permits current feature002 T008 to consume this complete branch independently of
+historical T004/T012/T014 and P3 T016/T017; every original acceptance remains due.
+T008 publishes before CAS T173; that completed adapter precedes installed T001.
+
+Before their first actual setup/build/check, these generic tasks consume the
+published [AI feature000 T001](https://github.com/dzackgarza/ai/blob/main/specs/000-feedback-loop/tasks.md)
+contract and [QC feature000 T009](https://github.com/dzackgarza/ai-review-ci/blob/main/specs/000-feedback-loop/tasks.md)
+selected-core history route. T002 supplies its complete original test records by
+using that shared recorder/reader/publication interface at the actual Lean and
+Python boundaries. The normalized `records/timing/` output accompanies normal
+authorized publication; no second notebook recorder or CAS-dependent producer is added.
 
 ## Summary
 
@@ -13,9 +44,9 @@ batches once, and never restarts or replays. Most of this exists in eight local 
 specification, aligns the toolchain with lean-cas-dsl, and adds logs, timing records and a
 complete tier-1 development check. Local hooks use the shared staged/outgoing syntax
 commands; full product acceptance remains at CI and implementation milestones. Ordinary
-Lean commands run in cells (FR-017). After the release that
-lean-cas-dsl locks, a separate JupyterLab channel gives Lean notebook cells the Lean language
-server (User Story 7, issue #20), outside the notebook unit and never on the CAS kernelspec.
+Lean commands run in cells (FR-017). The complete independent P3 T016/T017 branch,
+scheduled after T011 and ready higher-priority core/session work, gives Lean notebook
+cells the Lean language server (User Story 7, issue #20), outside the notebook unit and never on the CAS kernelspec.
 
 ## Technical Context
 
@@ -43,11 +74,11 @@ server (User Story 7, issue #20), outside the notebook unit and never on the CAS
 | J6 handshake | `errors.py` validates `ready` on the branch | Pass after T003 |
 | J7 display once | `cas_display.py` and `rendering.py` on the branch; T010 | Pass after T010 |
 | J8 typed wire | `protocol.py` typed models; roundtrip codec stays independent | Pass |
-| J9 toolchain | T004 | Pass after T004 |
+| J9 compatible source tuples | Historical T004/T012/T014 and current002 T008/T001; script/worker/client/consumer identities match | Each route needs its own complete acceptance |
 | E1, E4 tiers and cadence | T002 | Pass after T002 |
 | E3 lessons | T001 | Pass after T001 |
 | E6, E7 logs and timing | T002 (test runs), T011 (application log) | Pass after T011 |
-| Work order | No task waits: T004 consumes K:T352, and T012 consumes K:T038, K:T085, K:T086 and K:T090, which the workstream does first in lean-cas-dsl ([tasks](tasks.md#dependencies)) | Pass |
+| Work order | Explicit dependency amendment; complete twelve-task generic closure, full historical first-fifteen closure and independent T016→T017; separate external implementers | Required complete handoffs |
 
 ## Requirement to file map
 
@@ -112,10 +143,31 @@ lacks: 819849d "fix: elaborate trivia-only notebook cells as no-ops (#21)", whic
 | c914cd1 | `Worker/NativeSession.lean` (the mathlib-free native plugin), transaction ownership, observation validation, `test_native_session.py` |
 
 Landing (T003): merge `origin/main` into the branch with a forward merge commit, resolve the
-conflicts in favour of protocol 2 and of the constitution, run the repository QC gate `just test`,
+conflicts in favour of protocol 2 and of the constitution, replace the installed NbDsl/CAS
+positive replay oracles with complete loss/explicit-fresh-session controls, then run the
+repository QC gate `just test`,
 and push the result to `main` as a fast-forward. T002 then completes the recorded tier-1 development check on `main`, where
 the native plugin and its tier-1 client tests are present after the landing. No commit is rewritten, so fb03325 becomes reachable from
 `main` and the kernel lock resolves on GitHub.
+
+## Compatible qualification routes
+
+The [exact source route table](../002-cas-public-session/research.md#executable-compatible-historical-and-current-qualification)
+retains unchanged c1e8375/4c6feda4.32 regression, full T004/T012/T0144.36 qualification,
+and current generic/installed-CAS tuples. The script argument is the worker SHA;
+BASELINE is the consumer SHA; conformance comes from the script checkout.
+T003 reconciles archive CI and actual generic candidate checks, including the complete
+protocol-2 conformance migration before its first full gate. T005 preserves those tests
+when explicit-parent status changes; T009 preserves them when removing the forbidden
+replay API. T012 owns its
+matching historical candidate; feature002 T008 later qualifies the current generic/native/NbDsl
+tuple; feature002 T001 qualifies the actual current CAS pair after adapter publication.
+No incompatible route is silently substituted or skipped. Existing release
+projections and main-ancestry release behavior supply qualified historical 2.0.0
+and current source publication without a new registry. Historical K:T085 consumes
+notebook T003/T005, K:T086 consumes T003/T006 and K:T090 consumes T008 with its
+closure; those complete CAS results precede T012, independently of current generic
+publication. See the [fixed source controls](../002-cas-public-session/research.md#protocol-2-conformance-before-the-first-product-gate).
 
 ## Toolchain alignment
 
