@@ -1,231 +1,301 @@
 # Design basis: the current CAS public session
 
-## Assignment and gate
+## Assignment, sources and completion
 
 This feature supplies the notebook side of current cas-dsl feature001 T055.
-Implementation starts after its complete core transport gate T172. The notebook
-owner first publishes the generic worker and plugin library on T172's actual
-compiler/build tuple through this feature's T008. The CAS-owned adapter producer
-T173 consumes that publication; current CAS qualification then consumes the adapter
-and the required workload/category implementations. It uses that one live checked
-CAS session; it does not add semantic interpretation
-to this repository. The full original T055 acceptance remains due: at least
-four connected real-engine workflows across three areas, all 17 connected
-assertions, lifecycle and inert inspection, then the frozen independent
-extension and replacement trials with zero accommodating edits.
+Its implementation starts after the complete core transport gate T172.
+Notebook T008 first publishes the complete generic worker and plugin library on
+that gate's actual compiler/build tuple. The separate CAS T173 implementer
+compiles and qualifies its adapter against that publication, publishes it, and
+only then does notebook T001 qualify the installed CAS path. All original T055
+work remains: four connected real-engine workflows across three areas, all 17
+assertions, complete lifecycle and inspection controls, and the frozen independent
+extension and replacement trials without accommodating edits.
 
-This is a planning change. It does not establish that current main already has
-the required plugin, session or qualification, and it changes no kernel source.
-At this design stage, CAS T172/T173 and this feature's T001–T008 are proposed
-receiving allocations, not task-bearing implementation releases. The CAS source
-baseline is `596dd9c79968ab2f09dc456cc23774d530891cf6`; its existing T055 is the
-parent demand. Before final plan publication, verify the actual owning task
-artifacts and their task-bearing revisions after the proper specification and
-plan stages. Neither a design-only commit nor a generated task list establishes
-that any implementation prerequisite passed.
+The notebook source baseline is `c1e837554b4931709655beb2a32343d1f2ef5114`.
+The current actual planning source is `171aecab967fc5e2a7dd9a55cc8bbe663917f525`;
+its predecessor `3e873b2b9f7f99ae0806193231c933c9edab74c3` made the ordinary
+shared local-hook migration. The actual CAS task-bearing correction
+[`1bdc27a230e49de10eb0ffd803baf454cea5545f`][cas-tasks] removes the T173/T001
+publication cycle and specifies the complete inspection handoff. These are
+planning sources, not implementation releases. Notebook T001–T008 and the
+cross-owner work must be promoted through their own specification/task stages
+and actually implemented, qualified and published before use.
 
-## Existing notebook sources
+## Existing public notebook boundary
 
-The source baseline is `c1e837554b4931709655beb2a32343d1f2ef5114`. Its constitution,
-README, justfile, feature001 specification/plan/tasks, `docs/architecture.md`
-and `docs/plugins.md` define the current owner boundary and recorded remaining
-work. Feature001 T003 explicitly owns publication of the existing protocol-2
-candidate commits. Its historical `K:` IDs and lean-cas-dsl pins remain those
-historical requirements, not identifiers in the new cas-dsl repository.
+Feature001 T003 owns forward publication of the eight existing protocol-2
+commits and the trivia fix. Their source is inspectable but is not on the
+baseline's public implementation. Historical `K:` task IDs remain obligations
+of archived lean-cas-dsl; they are never aliases for current cas-dsl IDs.
 
-The actual plugin declaration is inspected in
-[`worker/Worker/Cell.lean` at fb03325][cell], blob
-`1ccd7774008c68259a85f1201ca710573c1219c8`. It imports `Worker.Output` and defines
-the following public boundary:
+The actual [`Worker.Cell` source at fb033258][cell], blob
+`1ccd7774008c68259a85f1201ca710573c1219c8`, declares:
 
-| Declaration | Existing responsibility |
+| Existing declaration | Responsibility |
 | --- | --- |
-| `Worker.Cell.Plugin` | `startup`, `begin`, `close` supplied by the selected semantic owner |
-| `Worker.Cell.Active` | Active-cell `prepare`, `commit`, `cancel`, `force` and historical `draining` operations |
-| `Worker.Cell.register` | Register the single selected plugin, without owning its semantic state |
-| `Worker.Cell.setObservations` / `getObservations` | Inert committed observations for query handling |
-| `Worker.Output` | Output values passed through preparation and publication |
+| `Plugin.startup`, `begin`, `close` | The selected semantic owner's startup profile and active-cell transaction |
+| `Active.prepare`, `commit`, `cancel`, `force` | Preparation, atomic publication and lifecycle |
+| Historical `Active.draining` | Replaced by feature001 T008's complete drain report |
+| `Observation.name/type/doc/details/members` | Committed public description and completion data |
+| `setObservations` / `getObservations` | Store/read observations in the committed environment |
+| `Worker.Output` | Supplied output values; no notebook semantic interpretation |
 
-The actual loader selects one prelude module through `--prelude-module` or
-`NBDSL_PRELUDE`. Feature001 T008 replaces historical `Active.draining` with the
-accepted drain report. The current CAS adapter must target that published
-interface; copying the old field would be an incompatible implementation.
-Feature001 T013 owns removal of the old replayability law and unsupported seam
-from plugin/operator documentation.
+The prelude is selected by `--prelude-module` or `NBDSL_PRELUDE`.
+`Worker.Cell` imports Lean, `Std.Sync.Mutex` and `Worker.Output`; its
+operations use command-elaboration, environment and cancellation types.
+Consequently its source signature or an old `.olean` cannot qualify a new
+compiler. Baseline [worker toolchain][worker-toolchain] is 4.32.0; the
+[worker package][worker-lakefile] builds both library and executable.
 
-The inspected baseline's [`worker/lean-toolchain`][worker-toolchain] selects
-Lean 4.32.0. Its [`worker/lakefile.lean`][worker-lakefile] builds the `Worker`
-library and interpreter-enabled worker executable. `Worker.Cell` imports Lean,
-`Std.Sync.Mutex` and `Worker.Output`; its public plugin operations use Lean's
-command-elaboration and cancellation types. Their source declarations and old
-compiled modules do not establish compatibility with a different compiler.
-Constitution J9 therefore requires a complete source build and fresh importing
-consumer on the eventual accepted tuple. Historical feature001 T004 retains
-its original 4.36.0-rc2 consumer obligation; it does not supply this future tuple.
+The [existing justfile][justfile] builds worker and NbDsl and runs release
+projection, native roundtrip, installed-client/NbDsl and conformance checks.
+The [release projection owner][projection] derives both package/toolchain
+files, Python/JupyterLab versions and `Worker.ReleaseInfo` from each
+checkout's `release.toml`. Retain that owner, its checked projections and the
+actual Mathlib lock; there is no compiler-neutral worker binary or new
+multi-version release registry.
 
-The baseline [justfile](https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/justfile)
-builds both the worker and `dsls/nbdsl`, then checks release projections, native
-roundtrips and installed-NbDsl conformance. The existing
-[release projection producer](https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/scripts/release_projection.py)
-owns the worker/NbDsl package and compiler fields, the Python and JupyterLab package
-versions and `Worker.ReleaseInfo`. No supported separate-artifact route removes
-those existing gates. The complete T008 producer therefore includes any necessary
-in-repo NbDsl source/compiler/Mathlib alignment and uses that existing projection
-mechanism; it must pass the full native gates on its published tuple. This does
-not add historical CAS qualification or a future CAS startup Profile as an input.
+## Complete generic closure and the governing order amendment
 
-## Actual leaf invocation through the notebook
+The current constitution's Work order is literal feature001 document order;
+its existing dependency table does not override it. This design requires an
+explicit major constitution amendment, followed by matching AGENTS, old
+spec/plan/tasks and new spec/plan/tasks at their proper gates. The amended rule
+selects an authorized owner work unit whose complete declared predecessors
+are published; the task tables and checked DOT determine prerequisites.
+It does not authorize skipping a prerequisite, changing a checklist state or
+self-delegating an external task. Until that amendment is actually adopted,
+this proposed graph is not execution authority.
 
-[Leaf issue #10](https://github.com/dzackgarza/lean-cas-dsl-leaves/issues/10)
-requires the complete manifest command plus ordered arguments to survive through
-the runner, tests and notebook. At the inspected notebook baseline
-`c1e837554b4931709655beb2a32343d1f2ef5114`,
-[`kernel.py`](https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/nbdsl_kernel/nbdsl_kernel/kernel.py)
-constructs `WorkerClient` from the project and selected prelude.
-[`worker/client.py`](https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/nbdsl_kernel/nbdsl_kernel/worker/client.py)
-launches the resolved worker with its fd/prelude arguments and the environment
-obtained by [`worker/resolve.py`](https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/nbdsl_kernel/nbdsl_kernel/worker/resolve.py)'s
-`lake env printenv`. It does not invoke a CAS runner executable or parse the leaf
-manifest itself. The current [qualification script](https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/scripts/qualify_consumer.sh)
-still selects archived lean-cas-dsl `4c6fedafccfe77af80ac632efa780e967d726c14`.
-Feature001 T003 publishes historical protocol-2 commits; its T012 separately
-repairs that historical consumer qualification. Neither is evidence of current
-manifest passthrough.
+The complete generic closure G is exactly these twelve existing tasks:
 
-The complete current receiver is feature002 T001. It consumes the actual native
-invocation/selection capability from leaves feature000 T001 and the compatible
-published manifest/witness tuple from feature089 T006, after CAS T173 and the
-compiler-compatible notebook T008 producer. Its installed-kernel controls use
-the CAS-owned plugin/session and the same native launcher as the real runner.
-For each advertised modular/classic Sage combination, require the actual service
-handshake and registered operation, and compare executable/ordered argv, imported
-Sage path/version and process identity with the selected tuple. Invalid explicit
-selection must fail despite an available alternative; conflicting choices and
-import-only/non-serving scripts must fail distinctly. Preserve aggregate-import
-versus installed-dependency failure distinctions. No notebook-owned selector or
-second launcher is introduced. Native publication remains independent of this
-consumer; full issue closure joins native, runner and notebook acceptance.
-This downstream notebook qualification does not become an entry condition of
-CAS T171/T172.
+| Feature001 tasks | Complete retained capability |
+| --- | --- |
+| T001, then T003 | Contributor policies, all eight protocol-2 commits, trivia fix, ordinary forward integration and original ancestry/QC acceptance |
+| T002 | Complete recorded tier 1, shared local hooks and unchanged full product gates |
+| T005, T015 | Explicit parents, missing-parent/failure behavior and ordinary Lean commands committed through the plugin |
+| T006 | All inert-query, absent/incompatible-worker and zero-source controls |
+| T007, T008, T009 | Cancel/commit, duplicate IDs, complete drain/force, explicit fresh restart and no resend/replay |
+| T010, T011, T013 | Installed-client whole-batch display, complete application logs and corrected public documentation |
 
-## Producer and consumer design
+T003 explicitly follows T001. T005 precedes T015, and the completed ordinary
+command path precedes T006's inspection of that path. The original
+T005→T007→T008→T009→T010→T011→T013 chain remains. Thus new002 T008 consumes
+001:T002, T006, T013 and T015 with their complete predecessors; naming only
+T003/T008/T013 would omit actual obligations. G is qualified through the real
+native plugin and NbDsl, without requiring the future CAS adapter.
 
-The generic notebook prerequisites T003, T008 and T013 follow their actual local
-inputs. In particular T013 follows T011 and may be published before historical
-CAS qualification T012/T014. Those historical tasks retain their complete
-acceptance. They define and publish the generic source interface; this feature's
-T008 additionally ports, builds and publishes that complete interface and the
-generic worker on T172's actual compiler/build tuple. T008 consumes their full
-local dependency closure and feature001 T002's tier-1 check route. It proves
-fresh `Worker.Cell`/`Worker.Output` imports and the existing generic native-plugin
-startup, lifecycle and incompatible-tuple controls before publishing the exact
-worker/library revision for the CAS adapter author. Its input is the compiler
-and build tuple plus the generic plugin contract, not the CAS startup `Profile`
-that T173 has yet to produce. This complete producer does not wait for the
-current CAS adapter, its mathematical workflows or the qualification that
-consumes it.
+Every other feature001 obligation remains complete and unchecked.
+Historical T004 consumes T002/T003 plus old K:T352; T012 consumes T004,
+T006/T011 and old K:T038/T085/T086/T090; T014 consumes T012/T013 and the
+entire first fifteen-task closure, including T015. T016's two complete
+language-server spikes follow T011; T017 follows T016 and retains every real
+Galata/editor and zero-CAS-source requirement. This P3 branch is independent
+of the CAS adapter and historical release. It is scheduled after ready
+core/session work, rather than being silently dropped. No generic task waits
+for new T173, new T055 or notebook002 T001. Separate implementers deliver
+all external inputs at their actual owners.
 
-The shared [timing-history requirement][timing-policy] applies from the first
-actual setup/build/check. The proposed AI feature000 T001 and QC feature000 T009
-producer tasks supply the complete selected Lean/Python recorder, reader and
-durable publication interface before these generic implementation checks begin.
-The initial core qualification is the actual4.37 tuple, not evidence for the
-older notebook compilers. Before generic feature001 T003's4.32 checks or T004's
-preserved4.36 checks, separately assigned native Lean feature001 T008 must
-publish and qualify that exact additional compiler/Mathlib/observation tuple
-against the same shared interface. This owner consumes the real compatible
-release; no version-name substitution or unqualified binary is sufficient.
-Those later caller qualifications do not block CAS T172.
-Existing notebook feature001 T002 retains its complete log/record acceptance and
-uses that shared interface; it does not implement another recorder. The producer
-uses existing native fixtures and does not depend on the notebook or CAS adapter.
-These task references are proposed allocations at this design stage, not a claim
-that the missing shared capability is already implemented.
+## Executable compatible historical and current qualification
 
-A separate cas-dsl implementer supplies T173: a prelude module implementing the
-T008-published `Worker.Cell.Plugin` interface on the actual CAS session, with owned
-values, semantic transactions, inspection and lifecycle. A separate notebook
-implementer consumes that exact compatible tuple in this feature. The notebook
-uses the existing client, kernelspec, worker and conformance tests; it does not
-reimplement the CAS evaluator, retain constructor arguments for transport, replay
-lost semantic state or silently restart a failed worker.
+The existing [qualification script][qualify] takes a **worker candidate SHA**
+as its first argument and separately pins a **consumer BASELINE SHA**.
+It rewrites both the consumer's Lean worker and Python package pins, verifies
+the resolved worker SHA, runs the real consumer build/setup, roundtrip,
+end-to-end and CAS conformance, and checks unchanged consumer HEAD/allowed
+dirty paths. Its `KERNEL_REPO` and conformance source come from the script's
+own checkout. The [current CI job][ci] passes HEAD into archived 4.32
+consumer `4c6fedafccfe77af80ac632efa780e967d726c14`; after porting HEAD
+to another protocol/compiler, that is an incompatible pair.
 
-The first qualification proves real connected calls, later reuse of returned
-values and exact parent snapshots. The same live path then proves atomic
-failure/cancellation, force/close/restart invalidation, inert inspection and one
-display per committed result event. The final qualification executes all
-original workflows and assertions, freezes the implementation tuple, and gives
-new independent authors the public interface for the original extension and
-replacement trials. Required changes to a frozen participant invalidate that
-trial; they are repaired before a new independent attempt.
+Reuse those actual script, CI, release and projection owners to qualify the following
+historical and current source tuples. No current candidate is tested by substituting it
+into a historical consumer with a different compiler/protocol.
 
-## Alternatives and completion
+| Route and owning task | Exact candidate/consumer selection | Complete qualification |
+| --- | --- | --- |
+| Retained 4.32 archive regression, T003 CI reconciliation | Worker/client/script/conformance all from immutable `c1e837554b4931709655beb2a32343d1f2ef5114`; consumer is the script's exact `4c6fedafccfe77af80ac632efa780e967d726c14`; original 4.32/Mathlib lock | Run that checkout's unchanged `scripts/qualify_consumer.sh c1e837554b4931709655beb2a32343d1f2ef5114 <workdir>` and all original checks; matching declared pins are not a claim it already passes |
+| Historical 4.36 release, T004→T012→T014 | T004's worker/NbDsl tuple is 4.36.0-rc2 / Mathlib `5d0d3c0c77dbf2374216ade5470667f31eaa8786`; a separate historical implementer first completes K:T352; T012 pins the actual R9 kernel-source consumer after K:T038/T085/T086/T090 | Both full T004 gates, actual ready version, and all T012 retained-value, missing-parent, force/invalidation and inert-inspection cases; then all first fifteen tasks before release 2.0.0 |
+| Current generic producer,002 T008 | Exact current candidate worker/client/NbDsl plus T172's accepted compiler/build tuple and actual compatible Mathlib lock | Every G behavior requalified on this tuple; both builds, projection, complete tiers1/2, installed native/NbDsl and fresh library importer; no future CAS Profile input |
+| Current installed CAS,002 T001–T007 | T008's published worker/library, independently completed CAS T173 plugin/session and complete published native leaves | Actual current compatible-consumer CI and installed-kernel qualification, every original workflow/control and independent frozen trial |
 
-Binding current CAS to the old named `KernelSession` without inspecting its
-actual current public API would mistake a historical name for a producer.
-Implementing a local semantic adapter/evaluator would split ownership. Replaying
-cells or cached constructor payloads would violate both the session semantics
-and public-only functorial transport. The selected approach reuses the existing
-generic plugin boundary and gives the missing adapter a concrete CAS owner.
+The historical 4.36 consumer is **not** archived 4c6feda ported by this
+repository. [Feature001 research R9][legacy-research] selects the real
+`integration/kernel-v1-20261106` source or main after PR87, with its matching
+compiler and complete named historical tasks. Its full immutable SHA is
+recorded separately from the candidate-worker argument; no moving branch
+serves as the eventual qualification pin.
 
-The later specification/plan/task stages retain all original feature001 IDs and
-acceptance, clarify its separate-owner dependency rule, and place current CAS
-integration in feature002 T001–T007 and the preceding compiler-compatible generic
-worker publication in T008. Each task names actual producer/consumer
-inputs, public behavior and completion, without claiming a documentation change
-delivers the session or closes T055.
+At T003, reconcile the existing CI compat owner to run the retained archive
+pair from its own immutable checkout, while the actual new protocol-2
+candidate runs all applicable generic/native/NbDsl gates. T004/T012's
+implementation branch runs the full historical 4.36 qualification from that
+candidate and its pinned matching consumer. T008 preserves the archive
+regression and executes all generic/native/NbDsl checks on its **own** new
+candidate. T001 adds the complete current CAS pair at the same existing
+script/CI owners after T173 publishes it. The original consumer obligations
+remain required at their real historical/current milestones; none is deleted,
+reported passed from another tuple, or replaced by a generic test.
 
-## Original connected acceptance sources
+Use ordinary immutable Git checkouts/worktrees and the existing script's
+candidate argument, source pin and environment. Check script/conformance,
+worker/Python dependency resolutions, compiler, Mathlib, protocol and consumer
+HEAD as one actual route. Before builds, mismatched compiler/protocol, a
+different resolved worker, an unqualified historical consumer or substitution
+of current HEAD into an old route must fail. Preserve every command's native
+outcome, per-case result and timing evidence. There is no optional success,
+`continue-on-error`, silent skip or new compatibility registry.
 
-The historical six-cell [kernel-v1 notebook][original-notebook] and the four
-[kernel-v1 statement files][original-statements] are pinned to
-`lean-cas-dsl@db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43`. The files contain
-8 selected-arithmetic, 2 finite-pullback, 3 matrix-iteration and 4
-presentation-transport assertions. They supply the exact original statement
-identities, expected answers and connected intermediate uses. The notebook
-contains one bulk-harness code cell, so it is not itself evidence of the
-current required multi-cell session. Retain those 17 assertions while
-qualifying actual multi-cell execution and all parent lifecycle and frozen
-trial controls. Neither the old launch script nor its stale derivation link
-is an implementation requirement for the new public session.
+Historical H36 is a real fully qualified source commit, not an invented
+release marker. [The existing release workflow][release] checks that the
+tagged SHA is an ancestor of main and that **that commit's** release.toml
+matches the tag. Ordinary forward integration can retain H36's ancestry and
+publish v2.0.0 there while current HEAD retains its newer pins. Do not rewrite
+history, retarget a release or downgrade current HEAD. If H36 is not complete,
+T004/T012/T014 remain open; they are not a prerequisite of the independent
+complete generic T008 producer. Current T008 publishes its own qualified
+source/package tuple through the existing release/projection owner.
 
-[cell]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/fb03325/worker/Worker/Cell.lean
+## Complete producer, adapter and installed consumer
+
+New T008 ports and requalifies all of G, the worker executable, public
+`Worker.Cell`/`Worker.Output` library and in-repository NbDsl on T172's
+actual tuple. A fresh importing consumer compiles against the real plugin
+library; the native plugin exercises startup, commands, explicit parents,
+failure, cancellation/drain, inert queries, display and logging. Wrong
+compiler/protocol/plugin receives zero source. Old compiled modules and
+signature-only checks fail acceptance.
+
+Actual [CAS T173 at 1bdc27a][cas-tasks] consumes that **published complete**
+producer and leaves089 T006. Its own real adapter/launcher controls establish
+and publish the complete plugin before notebook T001 starts. Notebook T001
+then verifies the installed kernelspec against that publication. It cannot
+be part of T173's prepublication acceptance. The following connected-cell,
+lifecycle/display and full-workflow tasks retain their original dependency
+order; current T055 closes only on all of them and its independent trials.
+
+## Complete committed inspection without query execution
+
+The [actual Query source][query] reads `Cell.getObservations` from the
+selected committed environment, returns the matching observation's
+`name/type/doc/details`, and includes `members` in completion.
+The [client handler][handlers] receives typed `InspectOk.details` and
+passes it to the existing [inspection renderer][display]; this provides the
+existing transport and display extension point. That historical renderer shows
+source/runtime/candidate fields, including an old `hasPacket`/stored-data branch;
+it does not yet display the complete mathematical evidence distinction. The
+current receiver must replace that obsolete expectation with the actual public
+observation schema and render every required field. An inert UI description is
+not a packet of constructor inputs and never participates in transport.
+
+CAS T153/T173 must prepare the full public description during authorized
+semantic execution and commit it through `setObservations`. Include the
+selected category/object/map context and endpoints; public declaration/definition
+and source attribution; chosen comparisons and their public identities; available public operations and their actual domains;
+hypotheses, proved/assumed/unresolved obligations and evidence; and the actual
+native realization status. Missing formal evidence and missing native
+implementation are distinct facts, not one unavailable flag. No provenance,
+remembered constructor arguments or private backend representation supplies
+transport semantics.
+
+Notebook T004 carries and renders that complete committed content through
+`Observation.details/members`, typed client fields and the existing MIME
+path. Extend the present renderer where it would discard a required field.
+Fixed acceptance compares every required field with the committed CAS
+observation for: a live fully realized object/map, an object with unresolved
+formal obligations, a formally supported operation lacking a native binding,
+two different selected contexts/comparisons, and stale/missing/incompatible
+workers. Completion exposes the supplied operations on the selected context.
+Changing the selected committed parent changes the observation accordingly.
+Success and every error path perform zero elaboration, extension callbacks,
+leaf dispatch or implicit worker startup; no CAS text reaches the Lean LSP.
+The query does not create a missing description lazily. These are real
+installed-path tests with actual public observations, not fabricated kernel
+semantic fixtures.
+
+## Actual native invocation
+
+[Leaf issue 10][leaf-launch] requires executable plus the complete ordered argv
+to survive through native service, runner and notebook. At the baseline,
+`kernel.py` constructs WorkerClient; `worker/client.py` launches the worker
+with fd/prelude arguments and `worker/resolve.py` obtains `lake env printenv`.
+The notebook does not parse leaf manifests or launch a second CAS runner.
+
+T001 consumes leaves000 T001's complete invocation/selection capability and
+leaves089 T006's published manifest/witness tuple, after CAS T173 and notebook
+T008. Through the installed kernel and CAS-owned plugin/launcher, qualify each
+advertised modular/classic Sage combination using the actual service handshake
+and registered operation. Compare executable, ordered argv, imported Sage
+path/version and process identity. Preserve path/argument boundaries, including
+spaces. Invalid/conflicting explicit selections fail despite available
+alternatives, with no import/fallback/dispatch; import-only or non-serving
+scripts fail qualification. Distinguish missing aggregates from dependencies
+missing inside an installed aggregate and configuration/protocol/computation
+outcomes. Native publication precedes its consumer; full issue closure joins
+native, CAS runner and installed-notebook results without a reverse edge.
+
+## Timing, feedback and the existing local gate
+
+Before the first actual setup/build/check, consume AI000 T001 and the complete
+QC000 T009 recorder/reader/durable-publication interface. Native Lean001 T008
+must separately qualify each actually used older 4.32/4.36 tuple before those
+callers execute; initial core 4.37 qualification does not establish that.
+These complete additional-caller tasks do not block T172. Notebook001 T002
+uses the shared interface for its full records; it creates no second recorder.
+These are future receiving requirements, not claims of existing implementation.
+
+The actual [shared QC constitution R5][shared-gate-authority] and
+[local-check command][shared-local-command] assign staged/outgoing syntax
+checks to local Git hooks. The authorized 3e873b2 migration reconciled J2/E4,
+FR-016/T002 and existing docs and delegated the two recipes to those commands.
+Every full build/test/CI/consumer obligation remains. The complete tier1 and
+worker readiness bounds remain 300 seconds. Earlier failed readiness evidence
+is not reclassified as passing, and documentation commits establish no product
+acceptance. [Issue353][shared-polyglot] remains the separate full polyglot CI
+profile; no private checker or false profile declaration was introduced.
+
+## Original acceptance, alternatives and later stages
+
+The original [six-cell notebook][original-notebook] and [four statement files][original-statements]
+at `lean-cas-dsl@db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43` fix 8 arithmetic,
+2 finite-pullback, 3 matrix-iteration and 4 presentation-transport assertions.
+The old notebook has one bulk-harness code cell; it is not evidence of current
+multi-cell execution. Retain all 17 statements, expected results and intermediate
+uses in actual connected cells, plus every lifecycle, inspection and frozen
+extension/replacement requirement. Stale derivation links and old launcher
+names are not replacement architecture.
+
+A local CAS evaluator, implicit replay, cached constructor payloads or a
+copied historical session would defeat the requested public-only composition.
+Selecting incompatible worker/consumer HEADs would make qualification
+impossible. The chosen route reuses existing plugin/query, CI/script and
+release owners, makes all actual prerequisites explicit, and preserves every
+historical and current acceptance at its correct complete task.
+
+The later constitution/specification/plan/task stages must make the order,
+tuple routes and full inspection handoff operative together. Preserve all
+17 feature001 IDs and states and all eight feature002 tasks. The
+[checked dependency graph](dependencies.dot) records this proposed complete
+owner slice; the existing owner task files remain allocation/completion
+authority. Writing or reviewing these documents closes no implementation task.
+
+[cell]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/fb033258b3d5b7ec6b0772857a2941c410e1f811/worker/Worker/Cell.lean
+[query]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/fb033258b3d5b7ec6b0772857a2941c410e1f811/worker/Worker/Query.lean
+[handlers]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/fb033258b3d5b7ec6b0772857a2941c410e1f811/nbdsl_kernel/nbdsl_kernel/handlers.py
+[display]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/fb033258b3d5b7ec6b0772857a2941c410e1f811/nbdsl_kernel/nbdsl_kernel/cas_display.py
 [worker-toolchain]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/worker/lean-toolchain
 [worker-lakefile]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/worker/lakefile.lean
-[timing-policy]: https://github.com/dzackgarza/ai/blob/7c57ecc7b8669ebaa945657e5e60df0f0761d3fb/spec-kit/workflows/README.md
-[original-notebook]: https://github.com/dzackgarza/lean-cas-dsl/blob/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/notebooks/kernel-v1.ipynb
-[original-statements]: https://github.com/dzackgarza/lean-cas-dsl/tree/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/examples/kernel-v1
-
-The [checked dependency graph](dependencies.dot) records this owner slice, including the complete receiving leaf/notebook closure. Full formal and category prerequisites remain at their existing owners.
-
-The native additional-caller owner is the proposed receiving task T008 in
-[lean4 feature001](https://github.com/dzackgarza/lean4/tree/cas-native-build-observations/specs/001-native-build-observations).
-Its actual task-bearing source and qualified release are required before use;
-this reference does not claim implementation or publication at this design stage.
-
-
-## Existing local hook migration
-
-At source `c1e837554b4931709655beb2a32343d1f2ef5114`, the root
-`test-commit: test` runs both builds and the full Mathlib roundtrip even though
-the then-current constitution E4 specifies tier 1 only. The actual shared
-[QC constitution R5][shared-gate-authority] and
-[public local-check command][shared-local-command] now assign staged/outgoing
-candidate syntax to local hooks, with full suites in CI and at product milestones.
-The public command is installed and independent of a full CI profile.
-[Issue 353][shared-polyglot] is still open for the polyglot CI profile; no new
-profile declaration or private checker is introduced here.
-
-The authorized correction reconciles constitution J2/E4, existing FR-016/T002,
-the old research/quickstart and development guide, and delegates the two local
-recipes to the canonical installed commands. Every existing `build`, `test`,
-`test-ci`, conformance command and CI job is retained. The complete 300-second
-tier-1 obligation, the 300-second worker readiness oracle and every full product
-and consumer test remain unchanged. Their actual execution belongs to the
-specified implementation and compatibility milestones; a documentation commit
-does not establish them. The earlier failed readiness records remain private
-evidence and are not reclassified as successful checks.
-
+[justfile]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/justfile
+[projection]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/scripts/release_projection.py
+[qualify]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/scripts/qualify_consumer.sh
+[ci]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/.github/workflows/ci.yml
+[release]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/.github/workflows/release.yml
+[legacy-research]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c1e837554b4931709655beb2a32343d1f2ef5114/specs/001-worker-protocol-2/research.md#r9-consumer-qualification-revision
+[cas-tasks]: https://github.com/dzackgarza/cas-dsl/blob/1bdc27a230e49de10eb0ffd803baf454cea5545f/specs/001-categorical-research-language/tasks.md
+[leaf-launch]: https://github.com/dzackgarza/lean-cas-dsl-leaves/issues/10
 [shared-gate-authority]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/.specify/memory/constitution.md#r5-gate-tiers-have-fixed-scopes
 [shared-local-command]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/README.md#qc-contract
 [shared-polyglot]: https://github.com/dzackgarza/ai-review-ci/issues/353
+[original-notebook]: https://github.com/dzackgarza/lean-cas-dsl/blob/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/notebooks/kernel-v1.ipynb
+[original-statements]: https://github.com/dzackgarza/lean-cas-dsl/tree/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/examples/kernel-v1
