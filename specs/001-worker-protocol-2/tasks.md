@@ -1,12 +1,14 @@
 # Tasks: Worker protocol 2 and the notebook client
 
-Use the actual current timing tuple from shared QC000 T009. The retained
-immutable4.32 archive regression owned by feature001 T003 consumes the
-compatible native observation release from lean4 feature001 T008 before that
-archive's first use. The same native owner qualifies preserved4.36 before
-feature001 T004, then historical T012/T014, uses it. Current feature002 T008
-consumes T172's actual compiler/build tuple and its compatible native release;
-it does not relabel generic protocol2 work as the archived4.32 implementation.
+Use the actual current timing tuple from shared QC000 T009. Native Lean
+feature001 T009 completely supplies4.32 before the retained immutable archive
+regression in this feature's T003. Native T010 completely supplies4.36 before
+this feature's T004, then T012/T014; native T008 retains its full historical
+aggregate at its owner. The actual [native task source](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/tasks.md)
+and [fixed historical qualifications](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/historical-qualification.md) preserve every source/tuple/control.
+Current feature002 T008 uses native T007's initial T172 compiler/build tuple
+and complete G12 below, including T003's retained4.32 regression. The separate
+4.36 branch and native full T008 aggregate are not current-publication inputs.
 These caller-specific prerequisites leave CAS T172 independent of older pins.
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md),
@@ -510,9 +512,9 @@ Paths: :(glob)jupyterlab_nbdsl/src/**, jupyterlab_nbdsl/package.json, jupyterlab
 | Task | Complete inputs |
 | --- | --- |
 | T001 | none |
-| T003 | T001; published compatible QC009/native observation before first checks |
+| T003 | T001; published QC009 and complete native Lean001 T0094.32 release before archive checks |
 | T002 | T003 |
-| T004 | T002, T003; historical K:T352; exact 4.36 observation qualification |
+| T004 | T002, T003; historical K:T352; complete native Lean001 T0104.36 release |
 | T005 | T003 |
 | T015 | T005 |
 | T006 | T005, T015 |

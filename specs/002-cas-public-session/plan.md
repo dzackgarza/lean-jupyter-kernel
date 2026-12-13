@@ -1,11 +1,11 @@
 # Implementation Plan: The current CAS public session in a live notebook
 
-Use the actual current timing tuple from shared QC000 T009. The retained immutable4.32 archive regression owned by
-feature001 T003 consumes the compatible native observation release from lean4 feature001 T008 before that archive's
-first use. The same native owner qualifies preserved4.36 before feature001 T004, then historical T012/T014, uses it.
-Current feature002 T008 consumes T172's actual compiler/build tuple and its compatible native release; it does not
-relabel generic protocol2 work as the archived4.32 implementation. These caller-specific prerequisites leave CAS T172
-independent of older pins.
+Use the actual current timing tuple from shared QC000 T009. Complete native Lean001 T009 supplies4.32 before the
+retained immutable archive regression in notebook001 T003; complete native T010 supplies4.36 before001 T004/T012/T014.
+The actual [native task source](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/tasks.md) retains full T008 aggregate and [historical qualification](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/historical-qualification.md).
+Current002 T008 consumes native T007's initial T172 tuple and complete G12, including001 T003's4.32 archive regression.
+The separate4.36 branch and native full T008 aggregate are not current-publication prerequisites. All historical checks
+remain complete at their owners; older compiler qualification does not gate CAS T172.
 
 **Date**: 2026-12-12
 

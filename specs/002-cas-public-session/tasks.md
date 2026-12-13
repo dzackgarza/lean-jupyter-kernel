@@ -3,13 +3,14 @@
 Before any actual implementation setup/build/check, consume the published
 AI000 T001 policy and QC000 T009 recorder, reader and durable publication tuple.
 Use that same interface at the actual notebook Lean/Python boundaries; add no
-second timing writer. The retained immutable 4.32 archive regression owned by
-feature001 T003 also consumes lean4 feature001 T008's compatible native release
-before its first use. The same owner qualifies 4.36 before historical
-feature001 T004/T012/T014. Current feature002 T008 consumes T172's actual
-compiler/build tuple and its compatible native release. These caller-specific
-prerequisites do not relabel current generic protocol2 work as the archive or
-make older compiler qualifications prerequisites of CAS T172.
+second timing writer. Complete native Lean001 T009 supplies4.32 before the
+retained immutable archive regression in notebook001 T003; complete native
+T010 supplies4.36 before notebook001 T004 then T012/T014. Native T008 retains
+the full historical aggregate at its owner. Their actual [task source](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/tasks.md)
+and [fixed source qualifications](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/historical-qualification.md) are planning inputs, not implemented releases.
+Current002 T008 uses native T007's initial T172 tuple and complete G12,
+including notebook001 T003's4.32 archive regression. The separate4.36 branch
+and native full T008 aggregate do not gate current publication or CAS T172.
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), existing feature 001 and cas-dsl T055.
 
