@@ -114,6 +114,7 @@ digraph CurrentCasNotebook {
   "cas001:T176";
   "cas001:T177";
   "cas001:T178";
+  "cas001:T181";
   "contract001:T023";
   "contract001:T027";
   "contract001:T032";
@@ -181,6 +182,7 @@ digraph CurrentCasNotebook {
   "leaves025:T010";
   "leaves025:T011";
   "leaves025:T012";
+  "formal005:applicable-pair-releases" [shape=note, label="Formal005 applicable complete pair releases\nT374/T376/T378/T380/T382/T384/T386/T388/T390\nActual primitive interfaces required by E"];
   "leaves090:T001";
   "leaves090:T002";
   "leaves090:T003";
@@ -192,7 +194,7 @@ digraph CurrentCasNotebook {
   "cas001:T053" -> "cas001:T178";
   "cas001:T054" -> "cas001:T178";
   "cas001:T178" -> "leaves090:T001";
-  "leaves090:T001" -> "leaves090:T002";
+  "cas001:T178" -> "leaves090:T002";
   "leaves090:T002" -> "leaves090:T003";
   "formal005:T391" -> "cas001:T177";
   "leaves090:T003" -> "cas001:T177";
@@ -279,4 +281,19 @@ digraph CurrentCasNotebook {
   "formal009:T037" -> "leaves022:T005";
   "leaves022:T005" -> "cas001:T176";
   "contract001:T034" -> "cas001:T176";
+  "leaves090:T001" -> "leaves090:T003";
+  "formal005:T391" -> "leaves090:T003";
+  "cas001:T178" -> "cas001:T181";
+  "formal005:T373" -> "cas001:T181";
+  "formal005:T375" -> "cas001:T181";
+  "formal005:T377" -> "cas001:T181";
+  "formal005:T379" -> "cas001:T181";
+  "formal005:T381" -> "cas001:T181";
+  "formal005:T383" -> "cas001:T181";
+  "formal005:T385" -> "cas001:T181";
+  "formal005:T387" -> "cas001:T181";
+  "formal005:T389" -> "cas001:T181";
+  "cas001:T181" -> "leaves090:T001";
+  "cas001:T181" -> "leaves090:T002";
+  "formal005:applicable-pair-releases" -> "leaves090:T001" [label="each actual required pair before its implementation"];
 }

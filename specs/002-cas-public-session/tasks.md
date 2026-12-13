@@ -84,10 +84,13 @@ reader and the real installed kernel, retaining native fixture setup/teardown an
 nested observations. No second writer, test dispatcher or semantic plugin is added.
 
 The actual CAS task/quickstart source is
-`cas-dsl@cc2328880c3ef6b588f59af3b91daa582cd1eb7b/specs/001-categorical-research-language/`.
-It fixes T176/T178/T177 and the C13 source/action/output identities below. The separately
-allocated native090 tasks require their owner's actual task-bearing source before final
-planning review; no implementation release is inferred from an allocation.
+`cas-dsl@d0767faf41fb8f15acdbf80053ef76795c5162f8/specs/001-categorical-research-language/`.
+It fixes T176/T178/T181/T177 and the C13 source/action/output identities below.
+The actual native090 task source is
+`lean-cas-dsl-leaves@c9ee0a9ea511c9d8db212ea0e322fcf2619067a3/specs/090-independent-extension-trials/tasks.md`.
+Its T001/T002 independently consume T181's completed non-oracle source-fixation
+handoff; both and full formal005 T391 precede T003. These source pins identify
+complete planned producers, not qualified implementation releases.
 
 The selected public mathematical inputs to CAS T176 are fixed by these existing owner
 phases. Consume each complete qualified constructor/action interface and its actual
@@ -459,8 +462,15 @@ Paths: :(glob)conformance/**, scripts/qualify_consumer.sh, release.toml, README.
 
 - [ ] T007 [US3] Consume completed CAS T178's full applicable V1 baseline B freeze,
   including T006's installed baseline on that exact tuple. After that freeze,
-  separate formal/native authors choose and publish the actual full trial sources
-  and expected judgements before the affected contribution is implemented.
+  independent formal authors complete the nine definition/statement children
+  T373/T375/T377/T379/T381/T383/T385/T387/T389. The separate CAS source author
+  then completes T181's entire protected question, dependent-input, expected-judgement
+  and continuation fixation before affected implementation. That author is independent
+  of the kernel/current-consumer, formal-contribution and native-provider implementers.
+  T181 gives native authors only its completion identity and the exact B/public
+  mathematical/interface identities; protected questions, inputs and answers stay
+  with the independent acceptance owner. T177 later executes those same fixed
+  sources unchanged. No later trial result or duplicate oracle supplies this handoff.
   Required formal feature005 pairs are T373/T374 new construction→old operations,
   T375/T376 independent generic operation→old objects, T377/T378 group-valued,
   T379/T380 classifier, T381/T382 competing routes/comparisons,
@@ -468,10 +478,14 @@ Paths: :(glob)conformance/**, scripts/qualify_consumer.sh, release.toml, README.
   T387/T388 binders/admission, and T389/T390 structured results/lifts, followed by
   their complete T391 release. The actual receiving source is
   `lean-categories@5851957ff35358777592a9352ba0f90b7b4c8587/specs/005-catalogue-foundation-and-release/tasks.md`.
-  Native feature090 T001–T003 supplies its complete
-  independent replacement/realization controls. Consume actual owner-local task
-  sources and then their qualified implementation releases; allocations or planning
-  commits do not supply a runtime capability.
+  Native feature090 T001–T003 supplies its complete independent
+  replacement/realization controls at the actual task source pinned above.
+  T001 and T002 independently require completed T178 and T181; T001 also consumes
+  each complete formal proof/publication pair genuinely required by its chosen
+  primitive. T002 consumes its independently selected complete frozen public
+  interface, without depending on T001. T003 requires both complete native
+  producers and full formal T391. Consume their qualified implementation releases;
+  allocations or planning commits do not supply a runtime capability.
 
   CAS T177 consumes those complete releases and the original fixed harness owner
   `tests/checked/FullExtensionAcceptance.lean`. Its future exact full command
@@ -513,8 +527,10 @@ Paths: :(glob)conformance/**, scripts/qualify_consumer.sh, release.toml, README.
   canonical timing records. The independent CAS assessor consumes this result
   for complete T055/SC004 and then T056 whole-product/FR012 assessment; T056's
   broader no-argument harness closure remains due.
-  **Depends**: T006 and completed CAS T178; formal005 T373–T391 and native090
-  T001–T003 after that freeze; complete published CAS T177 trial delivery.
+  **Depends**: T006 and completed CAS T178; formal005 T373–T391 after that freeze;
+  completed CAS T181 after the nine definition/statement children and before
+  independent native090 T001/T002; both and full T391 before native090 T003;
+  complete published CAS T177 delivery of the same fixed trials.
   **Exit**: this feature closes only with all eight complete tasks and the full
   installed qualification. Completed CAS T055 or T056 is never a T007 prerequisite.
   **Commit gate**: `just test-commit` (private), in addition to this complete acceptance.
@@ -537,8 +553,8 @@ ordinary Lean command support, logs, timing and separate Lean-only language-serv
 None of its task IDs or acceptance requirements is removed or marked complete here.
 Planning completion is not implementation completion; every checkbox above remains open.
 
-[core]: https://github.com/dzackgarza/cas-dsl/blob/cc2328880c3ef6b588f59af3b91daa582cd1eb7b/specs/001-categorical-research-language/tasks.md#core-transport-gate
-[parent]: https://github.com/dzackgarza/cas-dsl/blob/cc2328880c3ef6b588f59af3b91daa582cd1eb7b/specs/001-categorical-research-language/tasks.md
+[core]: https://github.com/dzackgarza/cas-dsl/blob/d0767faf41fb8f15acdbf80053ef76795c5162f8/specs/001-categorical-research-language/tasks.md#core-transport-gate
+[parent]: https://github.com/dzackgarza/cas-dsl/blob/d0767faf41fb8f15acdbf80053ef76795c5162f8/specs/001-categorical-research-language/tasks.md
 
 The [checked dependency graph](dependencies.dot) records the exact owner-task prerequisites. The existing Spec Kit task files remain the allocation and completion authority.
 
