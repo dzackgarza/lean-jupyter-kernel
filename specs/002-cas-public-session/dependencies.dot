@@ -92,4 +92,9 @@ digraph CurrentCasNotebook {
   "notebook001:T011" -> "notebook002:T006";
   "notebook001:T013" -> "notebook002:T006";
   "notebook002:T007" -> "cas001:T055";
+  "notebook001:T003" -> "historicalK:T085";
+  "notebook001:T005" -> "historicalK:T085";
+  "notebook001:T003" -> "historicalK:T086";
+  "notebook001:T006" -> "historicalK:T086";
+  "notebook001:T008" -> "historicalK:T090";
 }

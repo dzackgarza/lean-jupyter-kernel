@@ -95,7 +95,11 @@ Galata/editor and zero-CAS-source requirement. This P3 branch is independent
 of the CAS adapter and historical release. It is scheduled after ready
 core/session work, rather than being silently dropped. No generic task waits
 for new T173, new T055 or notebook002 T001. Separate implementers deliver
-all external inputs at their actual owners.
+all external inputs at their actual owners. Historical K:T085 consumes completed
+notebook001 T003/T005; K:T086 consumes T003/T006; K:T090 consumes T008 and its
+full predecessors. They perform their own checks after those actual publications,
+then supply T012. These outgoing producer edges add no historical CAS prerequisite
+to the independent generic current library.
 
 ## Executable compatible historical and current qualification
 
@@ -156,6 +160,64 @@ history, retarget a release or downgrade current HEAD. If H36 is not complete,
 T004/T012/T014 remain open; they are not a prerequisite of the independent
 complete generic T008 producer. Current T008 publishes its own qualified
 source/package tuple through the existing release/projection owner.
+
+## Protocol-2 conformance before the first product gate
+
+The actual [c914cd1 conformance source][protocol2-conformance], blob
+`55c039f32eb62879ba3a7160fb13bafb1ba47d66`, still contains two protocol-1 recovery
+oracles: `_recover` kills the NbDsl worker and expects the next execute to recover
+the old committed result; `test_casdsl_extension_boundaries` does the same for
+`confN`. The [same branch's full gate][protocol2-gate] actually runs the installed
+NbDsl journey. This contradicts that branch's [kernel][protocol2-kernel]
+`_ensure_worker` and [client][protocol2-client] no-replay behavior; merely changing
+the external archive CI selection cannot make this gate pass.
+
+**Feature001 T003 owns the complete protocol-2 conformance migration before its
+mandatory full `just test` and publication.** Replace these positive replay
+expectations in the protocol-2 checkout, not in the immutable protocol-1 archive.
+Retain the installed kernelspec and actual worker/plugin path, parent-message
+matching, existing time bounds and one live full-prelude worker at a time.
+Preserve every rollback, parser failure, cancellation, rich-output, query and
+fresh-session isolation assertion. In particular, cancellation keeps the committed
+state only while its original worker survives; this is not a recovery oracle.
+
+| Control | Fixed required result |
+| --- | --- |
+| Original live-worker journeys | `_rollback` for FAIL and PARSE, `_output`, `_cancel` and `_lean_queries` retain their complete original observations and no-leak checks |
+| Worker loss, then attempted execute | The existing Jupyter error reports worker_absent; publish no computed result and start no replacement. Preserve the existing live query controls; T006 supplies the full inert-query domain before generic publication |
+| Explicit fresh kernel/session | A new session has no old user definitions or usable old snapshot/reference; only deliberate resubmission can create new bindings; repeat the loss/fresh-session cycle |
+| External effect before a lost reply | Exactly one already flushed effect remains; connection_lost_after_send is indeterminate, later use is worker_absent, and no cell is resent or implicitly executed |
+
+The existing [production-client and installed loss tests][protocol2-loss-tests]
+already supply concrete source controls: `test_replay_is_rejected_and_no_committed_source_is_recovered`,
+`test_repeated_fresh_session_never_restores_a_cache`,
+`test_worker_death_is_reported_without_restarting` and
+`test_worker_death_after_external_effect_does_not_rerun_the_cell`. The latter
+records exactly one `effect` line through real Lean IO before killing its owned
+worker. Keep this installed Init-worker control in the existing full gate. Migrate
+the NbDsl/CAS journeys through their actual public plugin operations and retained
+results, without assuming that a CAS DSL accepts arbitrary Lean IO. Do not replace
+the installed journey with a mocked restart or client-only test.
+The conformance helper currently has close/new Session, not an existing
+same-manager restart test. Extend the actual explicit fresh-session path and
+retain the existing real `restart_fresh` nonce/snapshot controls.
+
+T003's gate does not wait for future T009. Each later contract change must keep
+these complete controls executable at its own checkpoint: T005's missing-parent
+status change updates the old-snapshot assertion in `test_restart.py` to the
+authoritative unavailable outcome, preserving its reason and zero outputs/commit;
+T009 removes the forbidden replay stub and its test invocation while preserving
+the actual no-restoration/fresh-restart/effect-once controls. Neither deletes
+behavioral coverage merely because an obsolete method disappeared. Its final
+absence check targets the production replay API/cache/ledger implementation, not
+legitimate no-replay protocol strings, documentation or negative-test names.
+
+Historical T012 applies the same complete loss/fresh-session migration to its
+actual protocol-2 CAS consumer; current002 T001–T007 does so for the current
+public CAS path, retaining extension rollback, rich output, isolation, queries
+and every original connected assertion/trial. The positive replay oracle is
+retained only in the immutable c1e8375/4c6feda protocol-1 archive regression.
+No required product command, suite or time bound is weakened or skipped.
 
 ## Complete producer, adapter and installed consumer
 
@@ -299,3 +361,9 @@ authority. Writing or reviewing these documents closes no implementation task.
 [shared-polyglot]: https://github.com/dzackgarza/ai-review-ci/issues/353
 [original-notebook]: https://github.com/dzackgarza/lean-cas-dsl/blob/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/notebooks/kernel-v1.ipynb
 [original-statements]: https://github.com/dzackgarza/lean-cas-dsl/tree/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/examples/kernel-v1
+
+[protocol2-conformance]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c914cd1a56601cda5886c8d34eaee3350a371bfe/conformance/test_semantic.py
+[protocol2-gate]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c914cd1a56601cda5886c8d34eaee3350a371bfe/justfile
+[protocol2-kernel]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c914cd1a56601cda5886c8d34eaee3350a371bfe/nbdsl_kernel/nbdsl_kernel/kernel.py
+[protocol2-client]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c914cd1a56601cda5886c8d34eaee3350a371bfe/nbdsl_kernel/nbdsl_kernel/worker/client.py
+[protocol2-loss-tests]: https://github.com/dzackgarza/lean-jupyter-kernel/blob/c914cd1a56601cda5886c8d34eaee3350a371bfe/nbdsl_kernel/tests/test_restart.py
