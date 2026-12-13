@@ -300,6 +300,14 @@ from these steps.
   failure, published batch and elapsed time. Each test run writes a log under
   `records/test-runs/` and a timing record per test under `records/timing/` with run, revision,
   environment, input and phases. ([KS] FR-043, SC-016; constitution E6, E7.)
+  Before the first actual setup, build or check, consume the published
+  [AI000 T001](https://github.com/dzackgarza/ai/blob/main/specs/000-feedback-loop/tasks.md)
+  policy and [QC000 T009](https://github.com/dzackgarza/ai-review-ci/blob/main/specs/000-feedback-loop/tasks.md)
+  recorder, reader and durable publication release. Integrate the existing worker,
+  client, pytest and roundtrip events with that common route, preserving every field
+  and record path above; introduce no second timing writer. Native
+  [Lean001 T008](https://github.com/dzackgarza/lean4/blob/cas-native-build-observations/specs/001-native-build-observations/tasks.md)
+  qualifies 4.32 before T003's retained archive use and 4.36 before T004/T012/T014.
 - **FR-015 — Toolchain alignment.** The worker and `dsls/nbdsl` build with the Lean toolchain and
   Mathlib revision of the actual qualified consumer. This feature's recorded target is
   lean-cas-dsl; feature 002 selects the current cas-dsl tuple. Matching worker/plugin

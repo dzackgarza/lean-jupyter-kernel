@@ -60,17 +60,23 @@ evaluator or report of a missing API cannot satisfy it.
 
 A researcher starts the actual compatible CAS kernel, binds a result, and uses
 it in a later cell on its chosen committed parent.
-**Independent acceptance**: installed-kernel cells perform successive
-nonidentity operations on the actual retained values; an incompatible tuple
-receives zero source and a missing parent executes nothing. This covers FR-001
-and FR-002 without a local interpreter or replay.
+**Independent acceptance**: installed-kernel cells perform successive nonidentity
+operations on retained values; an incompatible tuple receives zero source and a missing
+parent executes nothing. Compare the complete manifest executable/ordered argv and
+actual imported Sage location/version/PID, including spaces. Reject invalid/conflicting
+explicit selection without imports, fallback or dispatch even with a valid ambient
+interpreter; distinguish missing aggregate from missing inner dependency. Each advertised
+form must serve the handshake and a registered operation (FR-001/FR-002).
 
 ### User Story 2 — Inspect and control the same live session (P1 after the core gate)
 
 The researcher inspects the committed context, sees each committed mathematical
 result once, and cancels, closes or explicitly restarts the session.
-**Independent acceptance**: every specified lifecycle/query/display control in
-FR-003–FR-005 holds with real CAS values, zero query dispatch and no stale reuse.
+**Independent acceptance**: every lifecycle/query/display control in FR-003–FR-005
+holds with real CAS values. Switch between two committed parents with distinct contexts
+and comparisons and require the complete observation and completion to follow that
+selection. Live, stale, missing and incompatible queries invoke no semantic callback or
+implicit worker startup; `is_complete` remains syntax-only.
 
 ### User Story 3 — Complete the original notebook qualification (P2 after the core gate)
 
@@ -94,14 +100,18 @@ remaining distinct from missing native implementation (FR-001–FR-005).
   worker/client revisions and compatible Lean/toolchain/profile tuple. Complete the
   existing validated handshake before any source is sent. Use the public session API
   exported by those revisions; do not presume an archived symbol exists in the new CAS.
-  Preserve [leaf issue #10][leaf-launch]'s complete manifest invocation through the
-  actual CAS-owned plugin/session launcher: executable plus ordered arguments,
-  exclusive explicit interpreter selection before imports, and no fallback on an
-  invalid selection. The installed-kernel path must answer the real leaf handshake
-  and execute a registered operation on each advertised modular/classic Sage form.
-  A successful import or exit without serving does not qualify. Keep configuration,
-  protocol, unavailable-implementation and computational failures distinct. The
-  notebook introduces no second interpreter selector or leaf launcher.
+  Preserve [leaf issue #10][leaf-launch]'s complete published manifest invocation through
+  the actual CAS-owned plugin/session launcher: the exact executable and ordered argv,
+  including argument boundaries and paths or arguments containing spaces. Report the
+  actual imported Sage location, version and serving process PID. Explicit interpreter
+  selection is exclusive and validated before engine imports: an invalid or conflicting
+  explicit choice fails even when an ambient valid interpreter is available, with zero
+  engine import, fallback or dispatch. Distinguish a missing Sage aggregate from a
+  missing inner dependency of an installed aggregate. The installed-kernel path must
+  answer the real leaf handshake and execute a registered operation on each advertised
+  modular/classic Sage form; import-only or no-serving success fails qualification.
+  Keep configuration, protocol, unavailable-implementation and computational failures
+  distinct. The notebook introduces no second interpreter selector or leaf launcher.
 - **FR-002 — One live session.** A successful cell's named bindings and actual result
   occurrences are usable from subsequent cells on their selected committed parent.
   Later use performs the selected operation on the same retained mathematical values;
@@ -112,19 +122,23 @@ remaining distinct from missing native implementation (FR-001–FR-005).
   stale snapshots, duplicate IDs, lost replies and explicit restart satisfy constitution
   J3–J6 and feature 001's complete controls. No implicit retry, replay, revival, migration
   or restart is introduced. Required qualifications and unavailable states are retained.
-- **FR-004 — Inert discovery and inspection.** Discovery, completion, inspection and
-  syntax-completeness expose selected context/endpoints/comparisons, applicable public
-  operations/domains, public declaration/definition and source attribution,
-  hypotheses and required/discharged/missing formal evidence, and
-  actual native realization status. Missing evidence is distinct from missing
-  implementation. CAS prepares and commits this complete public description through
-  Worker.Cell.Observation details/members and setObservations during authorized
-  execution. The existing Query/typed-client/renderer preserves every field on the
-  selected parent, without historical packet expectations or mathematical inference.
-  Validate real fully realized, unresolved-evidence, missing-native-binding and
-  different-context cases with complete rendered content. They execute no user extension, lazy computation, leaf
-  dispatch or elaborate-and-discard query, start no worker implicitly, and send no
-  source to an incompatible endpoint. CAS cell text never reaches the Lean LSP channel.
+- **FR-004 — Inert discovery and inspection.** Discovery, completion and inspection expose
+  the selected context/endpoints/comparisons, applicable public operations/domains,
+  declaration/definition and source attribution, hypotheses and required/discharged/
+  missing formal evidence, and actual native realization status. Missing evidence stays
+  distinct from missing implementation. CAS commits this complete public description
+  through Worker.Cell.Observation details/members and setObservations during authorized
+  execution. The existing Query/typed-client/renderer preserves it on the selected parent
+  without historical packet expectations or mathematical inference. Qualification uses
+  two actually committed snapshots with distinct contexts and comparisons; switching
+  the selected parent changes the entire observation and completion accordingly.
+  Include fully realized, unresolved-evidence and missing-native-binding values.
+  Queries execute no user-extension, documentation, delaborator or lazy-provider callback,
+  native computation, leaf dispatch or elaborate-and-discard operation. A stale, missing
+  or incompatible parent/endpoint starts no worker and invokes no such callback; an
+  incompatible endpoint receives zero source. Syntax-completeness (`is_complete`) is
+  syntax-only and does not request these descriptions or invoke semantic callbacks.
+  CAS cell text never reaches the Lean LSP channel.
 - **FR-005 — Mathematical display.** Each committed result event gives one automatic
   MIME bundle with supplied mathematical LaTeX and a usable plain text form. The client
   preserves the result's qualifications, publishes no failed/cancelled output, and
@@ -154,15 +168,19 @@ remaining distinct from missing native implementation (FR-001–FR-005).
   the full existing native build/check/conformance gates. Consume complete feature001
   T001/T003/T002/T005/T015/T006/T007/T008/T009/T010/T011/T013. Retain the exact 4.32
   archive regression and historical 4.36 T004/T012/T014 route through their own script,
-  worker/client and consumer tuples. The actual current candidate runs complete
-  generic/native/NbDsl gates before its CAS adapter exists; T001–T007 later qualifies
-  that published adapter. No pass discharges another route. Supply the exact
-  worker/library revision and build tuple to the separate
-  CAS adapter implementer. This producer needs no CAS adapter, future CAS startup
-  `Profile` or downstream mathematical workload; T001 qualifies those actual CAS
-  artifacts after T173 publishes them. An old source signature or an `.olean` built
-  with another compiler does not satisfy this requirement.
-
+  worker/client and consumer tuples. Before the first actual setup, build or check,
+  consume published [AI000 T001][timing-policy] and [QC000 T009][timing-release]:
+  the shared recorder, reader and durable publication route, including every actual
+  setup/test/computation/nested event. Reuse that route; add no second timing writer.
+  [Native Lean001 T008][older-native] must qualify 4.32 before feature001 T003's
+  retained-archive use and 4.36 before T004/T012/T014's historical use.
+  The current candidate runs complete generic/native/NbDsl gates before its CAS adapter
+  exists; T001–T007 later qualifies that published adapter. No pass discharges another
+  route. Supply the exact worker/library revision and build tuple to the separate CAS
+  adapter implementer. This producer needs no CAS adapter, future CAS startup `Profile`
+  or downstream mathematical workload; T001 qualifies those actual CAS artifacts after
+  T173 publishes them. An old source signature or an `.olean` built with another compiler
+  does not satisfy this requirement.
 ### Key entities
 
 - **Live result occurrence:** the actual owned mathematical value produced by a committed cell.
@@ -175,7 +193,7 @@ remaining distinct from missing native implementation (FR-001–FR-005).
 - **SC-001:** The installed current session completes the four original connected workflows and all 17 assertions, with actual later-cell reuse and every parent T055 control.
 - **SC-002:** Every required failure/lifecycle/query/display case has the FR-001–FR-005 result, including zero implicit execution and exactly one display per committed result event.
 - **SC-003:** Every original frozen extension/replacement trial passes with zero accommodating edits and all public defining-map/continuation checks.
-- **SC-004:** Each required archive, historical, generic-current and installed-current qualification runs on its actual compatible tuple; each handoff consumes its complete published prerequisites.
+- **SC-004:** Each required archive, historical, generic-current and installed-current qualification runs on its actual compatible tuple. Before its first actual setup/build/check it consumes the published AI000 T001/QC000 T009 recorder, reader and durable publication route; 4.32 and 4.36 caller routes first consume their native Lean001 T008 qualification. Each handoff consumes its complete published prerequisites, with no second recorder.
 
 
 ### Fixed connected-workflow sources
@@ -229,3 +247,7 @@ symbol, compiler pin or completed prerequisite is assumed.
 [original-transport]: https://github.com/dzackgarza/lean-cas-dsl/blob/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/examples/kernel-v1/04-presentation-transport.cas
 
 [leaf-launch]: https://github.com/dzackgarza/lean-cas-dsl-leaves/issues/10
+
+[timing-policy]: https://github.com/dzackgarza/ai/blob/main/specs/000-feedback-loop/tasks.md
+[timing-release]: https://github.com/dzackgarza/ai-review-ci/blob/main/specs/000-feedback-loop/tasks.md
+[older-native]: https://github.com/dzackgarza/lean4/blob/cas-native-build-observations/specs/001-native-build-observations/tasks.md
