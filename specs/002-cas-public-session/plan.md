@@ -22,10 +22,11 @@ timing records own validation.
 
 ## Ordering and allocation
 
-All implementation tasks in [tasks.md](tasks.md) wait for cas-dsl [T172][core]. T008 first publishes the generic
-worker/plugin library on that accepted compiler/build tuple. CAS T173 consumes that publication to compile the actual
-public-session adapter; T001–T007 then qualify the adapter for parent [T055][parent]. Applicable feature 001
-worker/client tasks must also pass before current CAS qualification. Existing generic protocol work may proceed on its
+All implementation tasks in [tasks.md](tasks.md) wait for cas-dsl [T172][core]. T008 publishes the generic library;
+CAS T173 then publishes its complete adapter, followed by installed T001–T005. CAS T176 separately delivers the original
+17 direct-session workflow assertions. T006 consumes both and publishes its complete installed baseline; CAS T178 adds
+the complete applicable V1 baseline and freezes B. Independent formal005 T373–T391/native090 T001–T003 trials then feed
+CAS T177, installed T007 and finally parent T055/T056. Applicable feature001 prerequisites retain their full acceptance. Existing generic protocol work may proceed on its
 own authorized schedule; this downstream CAS feature follows the explicit constitution/task-order amendment and infers
 no unchecked task complete.
 
@@ -106,11 +107,12 @@ protocol, route finder or state-restoration path.
 | J0: complete compatible generic producer | T008 | T172 tuple and complete twelve-task generic closure; every matching route retains its full checks | Published worker/library revision builds on the exact compiler; a fresh importer and the existing native-plugin controls pass before the CAS adapter is compiled |
 | J1: actual public-session integration | T001–T002 | Core gate, actual CAS plugin/session and applicable feature 001 startup/execute controls | Installed kernel executes verbatim cells on explicit parents and retains actual values |
 | J2: complete notebook controls | T003–T005 | J1 and applicable feature 001 cancellation/query/display controls | All atomicity, lifecycle, inert-query and once-per-event display controls pass with the actual CAS |
-| J3: complete original qualification | T006–T007 | J2 and the parent workflows' complete formal/leaf prerequisites | All four workflows/three areas/17 assertions and full independent frozen trials pass unchanged |
+| J3: complete installed baseline | T006 | J2 and complete CAS T176 with the exact constructor/action/contract closure in [tasks](tasks.md#exact-inputs-and-prepared-working-checks) | All four workflows/three areas/17 assertions and complete lifecycle/query/display controls pass; publish the exact same-tuple input to CAS T178 |
+| J4: complete installed trials | T007 | Full CAS T178 freeze, independently chosen formal/native releases and complete CAS T177 trial delivery | Every original mechanism/growth/replacement/negative/continuation passes unchanged through the installed session, then feeds T055/T056 |
 
-J0 supplies a complete generic worker/library release to the separate CAS adapter author. J1 and J2 are engineering
-prerequisites to J3, not substitutes for parent T055's completion. Substantive mathematics needed by J3 stays in leaves
-and after the core gate.
+J0 supplies the complete generic library before the adapter. J1–J3 each retain their complete acceptance; J3 does not
+claim the larger T178 freeze or choose future trial mathematics. The task-source/phase table fixes actual upstream
+interfaces; their full version obligations remain due, without adding all 149 or an aggregate T003 prerequisite.
 
 ## Checks and completion
 
@@ -122,10 +124,10 @@ administrative ledger is introduced. T008 uses the real mathlib-free `Worker.Nat
 Lean consumer on the selected compiler. Its acceptance proves that producer's complete build and generic controls; T001
 later proves the actual CAS profile/plugin compatibility.
 
-Publish the actual tested tuple in the existing consumer qualification/release docs. The separate CAS assessor performs
-the frozen extension/replacement trials on that tuple. If those trials expose a general-mechanism defect, the owning
-implementer fixes the mechanism and all affected unchanged trials rerun. Notebook-local conveniences cannot supply
-constructor arguments or preferred routes to accommodate a trial.
+Publish the actual tested tuple in the existing consumer qualification/release docs. CAS T178 owns the complete
+applicable B freeze after T006. Its independent formal/native trials and T177's full `trials` delivery precede T007;
+T055/T056 assess the complete result afterward. General defects are repaired at their owner with the unchanged affected
+trials rerun; preserve T108's valid unchanged-evidence rule and fresh choice/refreeze when B or hypotheses change.
 
 ## Constitution check
 
@@ -134,8 +136,8 @@ validated startup. J7/J8 retain one display and typed framing. J9 uses an actual
 order requires separate owner implementers and makes this feature's core gate binding; historical consumer pins remain
 provenance rather than a current-session implementation claim.
 
-[core]: https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/tasks.md#core-transport-gate
-[parent]: https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/tasks.md
+[core]: https://github.com/dzackgarza/cas-dsl/blob/cc2328880c3ef6b588f59af3b91daa582cd1eb7b/specs/001-categorical-research-language/tasks.md#core-transport-gate
+[parent]: https://github.com/dzackgarza/cas-dsl/blob/cc2328880c3ef6b588f59af3b91daa582cd1eb7b/specs/001-categorical-research-language/tasks.md
 
 The [checked dependency graph](dependencies.dot) records the exact owner-task prerequisites. The existing Spec Kit task
 files remain the allocation and completion authority.

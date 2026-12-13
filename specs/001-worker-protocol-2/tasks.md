@@ -254,7 +254,7 @@ Paths: nbdsl_kernel/nbdsl_kernel/kernel.py, nbdsl_kernel/nbdsl_kernel/handlers.p
 **Checkpoint**: run the existing private `just test-commit` gate before the workflow-owned commit, then `just test-push` before its publication. The focused acceptance below remains required; these gates do not replace it.
 
 ### Unit 8: T007
-Paths: nbdsl_kernel/tests/test_request_controls.py, worker/Worker.lean, :(glob)records/timing/**
+Paths: nbdsl_kernel/tests/test_request_controls.py, nbdsl_kernel/tests/test_native_v2.py, nbdsl_kernel/tests/jupyter_helpers.py, worker/Worker.lean, :(glob)records/timing/**
 
 - [ ] T007 [US3] Test the commit/cancel gate through Jupyter interrupts. In
   `nbdsl_kernel/tests/test_request_controls.py` add: a queued cell cancelled before it starts; a
@@ -263,7 +263,23 @@ Paths: nbdsl_kernel/tests/test_request_controls.py, worker/Worker.lean, :(glob)r
   payload, a changed payload and a different operation, each answered by the duplicate
   diagnostic while the original execution still settles with its own reply. Repair
   `worker/Worker.lean` (`cancel`) where a test fails.
-  **Files**: `nbdsl_kernel/tests/test_request_controls.py`, `worker/Worker.lean`.
+  Implement these checks at the actual worker, not only c914cd1's
+  ControlledClient/ReplyTrace adapter controls, which expressly disclaim native
+  lifecycle acceptance. Reuse and extend `test_native_v2.py`'s real Wire framing/
+  negotiation and the installed Jupyter harness. Supply deterministic test
+  synchronization at the existing `Worker.readerLoop` request admission/queue and
+  `Worker.execute` prepublication boundary, so a queued real request and both
+  commit/cancel orders can be exercised without invented source sleeps or a
+  replacement semantic plugin. Do not hold the Gate mutex while waiting for the
+  test controller; cancellation must retain its actual native linearization.
+  Disable this synchronization in ordinary operation and preserve the unchanged
+  wire protocol, command source, scheduler and production results. Record and check
+  the real body/commit/dispatch outcomes; an injected expected reply is not evidence.
+  The completed control fixture must run against the published NativeSession and
+  later the actual CAS plugin/owned C13 cells at002 T003. Extend the existing test
+  files/worker boundary only; no additional runner or public control protocol.
+  **Files**: `nbdsl_kernel/tests/test_request_controls.py`, `nbdsl_kernel/tests/test_native_v2.py`,
+  `nbdsl_kernel/tests/jupyter_helpers.py`, `worker/Worker.lean`.
   **Check**: `uv run --project nbdsl_kernel pytest nbdsl_kernel/tests/test_request_controls.py`.
   **Acceptance**: User Story 3 scenarios 1, 2, 3 and 5 and the duplicate-ID edge cases pass in
   tier 1. **Supplies**: K:T088, the duplicate-ID part of K:T091. **Inputs**: T005.
@@ -279,6 +295,14 @@ Paths: worker/Worker/Cell.lean, worker/Worker.lean, nbdsl_kernel/nbdsl_kernel/pr
   `worker/Worker/NativeSession.lean`. Add tests to `nbdsl_kernel/tests/test_native_session.py`:
   a cancelled draining cell reports `draining`, then `drained`; force returns the exact
   invalidated owners and a later use of a dependent reference is unavailable before dispatch.
+  Extend the existing real Wire/Jupyter fixture with synchronization at the
+  actual active-owner/drain lifecycle, preserving the owner's real resource and
+  invalidation outcomes. Demonstrate draining then drained and exact forced owner
+  loss using the actual native operation; do not supply a fabricated Active result.
+  Its reusable fixture must accept the published CAS tuple and the T161-owned
+  C13 action schedule for002 T003, so current and older dependent references and
+  an unrelated retained reference are checked at the real owner. Keep the generic
+  NativeSession controls complete; no CAS-only sleep or replacement plugin.
   **Files**: `worker/Worker/Cell.lean`, `worker/Worker.lean`, `nbdsl_kernel/nbdsl_kernel/protocol.py`,
   `worker/Worker/NativeSession.lean`, `nbdsl_kernel/tests/test_native_session.py`.
   **Check**: `uv run --project nbdsl_kernel pytest nbdsl_kernel/tests/test_native_session.py`.
