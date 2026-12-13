@@ -1,7 +1,7 @@
 # lean-jupyter-kernel Constitution
 
 This repository builds a Jupyter kernel that sends notebook cells to a persistent Lean worker.
-A language such as the CAS of lean-cas-dsl enters through the plugin boundary. This document is
+A language such as the CAS of cas-dsl enters through the plugin boundary. This document is
 the permanent authority of the repository. The README, `docs/` and `AGENTS.md` describe the
 product and point here for rules. Where one of them disagrees with an article, the article holds
 and the document is corrected.
@@ -14,6 +14,20 @@ External sources cited by identifier:
 | [KS] | lean-cas-dsl `specs/001-categorical-research-language/spec.md` (User Stories 7 and 8, FR-034 to FR-038, FR-043, FR-140, SC-010, SC-011, SC-016) |
 | [NS] | lean-cas-dsl `specs/001-categorical-research-language/contracts/notebook-session.md` (notebook session contract v2) |
 | [KT] | lean-cas-dsl `specs/001-categorical-research-language/tasks.md` (the notebook unit: T083 to T093, T098, T099 and T347; T127 for the application log; T153 for the notebook launch; T352 for the toolchain port) |
+
+The sources [K], [KS], [NS] and [KT] retain the historical lean-cas-dsl obligations.
+They do not assert that an archived implementation symbol or pin exists in current
+cas-dsl. Current consumer authority is:
+
+| ID | Source |
+| --- | --- |
+| [C] | [cas-dsl feature 001 specification](https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/spec.md), especially FR-007, FR-008, FR-009 and SC-004 |
+| [CE] | [cas-dsl execution contract](https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/contracts/execution.md) |
+| [CT] | [cas-dsl feature 001 tasks](https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/tasks.md), especially core gate T172 and notebook parent T055 |
+
+[Feature 002](../../specs/002-cas-public-session/spec.md) supplies the current CAS
+integration and actual compatibility tuple. It preserves the generic protocol and
+lifecycle obligations of feature 001; documentation does not establish implementation.
 
 ## Core Principles
 
@@ -39,10 +53,17 @@ in the `Environment`, never in a module-level `IO.Ref`. A plugin never writes to
 or to the control file descriptors. (`docs/plugins.md:3-5`, `:11-13`, `:28-29`, `:38`;
 `worker/README.md:9`.)
 
-The CAS enters only as the plugin that lean-cas-dsl supplies. Its public session is
-`CasRuntime.KernelSession`. The worker and the client carry its requests and results; they select
-no meaning, route, provider or choice. A front end MUST NOT add a route preference, supply a
-missing categorical choice or turn a selection error into a different query ([NS] preamble).
+The CAS enters only as the plugin its semantic repository supplies. Historical
+lean-cas-dsl uses `CasRuntime.KernelSession`; current cas-dsl supplies the actual public
+session API of the revision qualified by feature 002 ([CE]). The worker and client carry
+its requests and results; they select no meaning, route, provider or choice. A front end
+MUST NOT add a route preference, supply a missing categorical choice or turn a selection
+error into a different query ([NS] preamble; [C] FR-007/008).
+
+CAS functorial transport composes public source-category methods into target constructor
+inputs. The notebook supplies no inherited method, private representation, remembered
+constructor recipe or data packet to make that composition work. Live value references
+and committed snapshots preserve execution ownership; they are not transport semantics.
 
 NbDsl (`dsls/nbdsl/`) is the reference plugin of this repository. It is a transport specimen. Its
 own semantics (for example the shortest-path search of `#via`, `docs/dsl.md:69-76`) is not a model
@@ -85,6 +106,12 @@ text only locates tokens. `is_complete` uses syntax inspection that runs no user
 no compatible worker, `is_complete` answers `unknown`, and `inspect` and `complete` answer
 unavailable.
 
+For current CAS, preserve the full committed public description: selected context
+and comparisons, applicable operations/domains, hypotheses and required/discharged/
+missing formal evidence, and native realization status. Missing evidence is distinct
+from missing implementation. The CAS prepares observations during authorized execution;
+the notebook renders them through the existing typed query path without recomputation.
+
 ### J6. Compatibility is a validated handshake before any source
 
 The client validates the worker handshake before it serializes or sends candidate source of any
@@ -109,13 +136,24 @@ dictionaries do not circulate (`docs/architecture.md:96-97`). The protocol round
 independent oracle: its frame codec stays separate from the client codec
 (`docs/development.md:46`; `docs/protocol.md:3-5`).
 
-### J9. One toolchain with the kernel
+### J9. One compatible source tuple per consumer qualification
 
-The worker executable and the plugin oleans come from the same Lean toolchain
-(`docs/plugins.md:85-86`). This repository pins the Lean toolchain and, for `dsls/nbdsl`, the
-Mathlib revision that lean-cas-dsl `main` pins for the research image (lean-cas-dsl `AGENTS.md`,
-"Source location"; its `lean-toolchain` and `lake-manifest.json`). A change of that pin in
-lean-cas-dsl is followed by the same change here, through a task of the task list.
+The worker executable, public plugin library and plugin oleans use the same actual
+Lean compiler. Each qualified checkout owns its `release.toml`, generated projections
+and actual Mathlib lock. Worker/client candidate SHA, script/conformance source SHA
+and consumer SHA are explicit distinct identities; a version string alone does not
+qualify their combination.
+
+Retain the exact 4.32 archive regression and complete feature001 T004/T012/T014
+4.36.0-rc2 historical release. Feature002 T008 separately publishes the complete
+generic worker/NbDsl tuple on CAS T172's accepted compiler; the completed CAS T173
+adapter precedes feature002 T001's installed current-CAS qualification. Run each
+script and conformance suite from its matching immutable source checkout. Do not
+pass a newly ported HEAD to an incompatible archived consumer or substitute a
+historical pass for current acceptance. Tuple changes are explicit task work and
+repeat every affected native/installed/consumer check. Existing projection,
+qualification-script, CI and release owners remain authoritative; no parallel
+compatibility registry or implicit downgrade is introduced.
 
 ## Engineering defaults
 
@@ -128,13 +166,14 @@ found. Tier 1 is: the mathlib-free worker build, the boundary check, the no-`sor
 `worker/`, strict mypy, the core-only protocol roundtrip, and the client tests that drive the
 mathlib-free worker. Tier 2 adds the NbDsl build with Mathlib, the full roundtrip, the
 end-to-end Jupyter suite, the clean install and the conformance journeys. Tier 3 adds consumer
-qualification against lean-cas-dsl with a real `KernelSession`.
+qualification with the actual public CAS session at the pinned revision: the historical
+`KernelSession` for feature 001 and the current cas-dsl API for feature 002.
 
 ### E2. Test design
 
 A test exercises externally observable behaviour of a user story end to end: a real notebook
 cell through the installed kernel or the production client, through the real worker, with the
-real plugin (the mathlib-free native session, NbDsl, or the CAS with `KernelSession`). Mocks,
+real plugin (the mathlib-free native session, NbDsl, or the CAS with its actual public session). Mocks,
 tests of internal units and tests that bypass the user path are not admitted. Replies are matched
 by `parent_header.msg_id` (`docs/development.md:61-63`). A test does not depend on the order of
 other tests.
@@ -199,16 +238,42 @@ functionality, except repair of a slow tier 1 (E1).
 | Role | Authors in this repository | Inputs |
 | --- | --- | --- |
 | Kernel owner (K) | worker, client, kernel adapter, NbDsl, tests, documents, this constitution and the feature directory | [NS], [KS], [KT], this constitution, the repository documents |
-| Independent assessor (I/A of lean-cas-dsl) | nothing here | builds of this repository at a named revision; runs lean-cas-dsl T094, T095, T102, T107 |
-| CAS plugin author (lean-cas-dsl) | nothing here | the plugin contract `docs/plugins.md` and the protocol `docs/protocol.md` |
+| Independent CAS assessor | nothing here | named builds of this repository; current cas-dsl T055's complete frozen trials, and the historical lean-cas-dsl T094/T095/T102/T107 where that consumer is qualified |
+| CAS plugin author (its semantic repository) | nothing here | the plugin contract `docs/plugins.md`, the protocol `docs/protocol.md` and the actual public CAS session contract |
 
 ## Work order
 
-The task list `specs/001-worker-protocol-2/tasks.md` governs execution. Its unchecked tasks
-are executed in document order. A task that needs a capability of lean-cas-dsl names the kernel
-task that supplies it; the contributor does that work in lean-cas-dsl and then returns. A change
-of order is a committed edit of the task list that states its reason. The GitHub issue tree
-(issue #1) records the programme; it does not order the work of a feature.
+The selected feature's complete dependency table governs authorized execution.
+This replaces the former literal feature001 document order so independent historical,
+generic and current-CAS branches can be completed without a consumer cycle.
+Use the existing authenticated exact-task assignment and all actual predecessors;
+no unchecked task is inferred complete or silently skipped.
+
+Feature001's complete generic closure is T001, T003, T002, T005, T015, T006, T007,
+T008, T009, T010, T011 and T013. T001 precedes T003; T005 precedes T015 and T006;
+T015 precedes T006's ordinary-command query controls. The lifecycle, display/log and
+documentation chain remains. Feature002 T008 consumes this whole closure and
+current T172, publishes its complete compatible generic library/worker, then the
+separate completed CAS T173 publication precedes feature002 T001.
+
+Historical T004 consumes T002/T003 and K:T352; T012 consumes T004, T006/T011 and
+K:T038/T085/T086/T090; T014 closes only after the entire first fifteen original
+tasks, including T015. These full obligations remain independent of the current
+adapter. The complete P3 language-server branch T016→T017 follows T011 and is
+scheduled after ready higher-priority core/session work; it neither supplies the
+generic interface nor waits for the historical CAS release.
+
+All feature002 implementation waits for core gate T172 and actual API/native
+inputs. Connected mathematics stays downstream in leaves. J9 and the owning tasks
+preserve the complete historical/current qualifications. Changed order or priority
+requires a committed explanation.
+
+Every external input names its owner-local specification, decomposed tasks and
+complete publication. The coordinator assigns a separate implementer there.
+The contributor here implements only this repository's side and consumes the qualified
+result. Historical `K:` IDs retain their original owner, not current CAS aliases.
+Missing prerequisites block the dependent task. Documents establish no implementation.
+The GitHub issue tree records the programme, not a competing execution order.
 
 ## Governance
 
@@ -219,7 +284,7 @@ specification, plan and task list into agreement through `speckit-specify`, `spe
 redefined article, MINOR for a new article or a material expansion, PATCH for wording. A review
 of a change checks it against every article that the change touches.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-12
+**Version**: 4.0.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-12
 
 [qc-constitution]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/.specify/memory/constitution.md#r5-gate-tiers-have-fixed-scopes
 [qc-local-check]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/README.md#qc-contract
