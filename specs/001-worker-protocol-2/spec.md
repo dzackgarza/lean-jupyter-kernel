@@ -13,6 +13,24 @@ cells of issue #20 (User Story 7), which is outside the notebook unit of lean-ca
 Source identifiers [NS], [KS], [KT] and [K] are defined in the
 [constitution](../../.specify/memory/constitution.md).
 
+**Current-consumer boundary (2026-12-12):** The lean-cas-dsl IDs and pins below describe
+the historical consumer targeted by this feature. Its generic protocol, lifecycle,
+query, display and test requirements remain due. Current cas-dsl integration belongs to
+[feature 002](../002-cas-public-session/spec.md), gated after cas-dsl T172 and supplied by
+a separate cas-dsl implementer. An old task ID, `KernelSession` spelling or main-branch
+pin is not a current CAS API. Each external prerequisite has owner-local child tasks
+and a separate implementer; no contributor here performs another repository's work.
+
+The amended order preserves all 17 tasks: the complete twelve-task generic closure
+feeds current002 T008; T004/T012/T014 still qualifies and releases the full 4.36 pair;
+T016→T017 remains the complete independent P3 branch. The unchanged4.32 archive
+regression uses its own script/conformance source. No historical pass or current
+generic check discharges another consumer obligation. See the [exact design](../002-cas-public-session/research.md)
+for complete matching tuples and the governing-order amendment. The first protocol-2
+product gate includes the complete installed no-replay/loss/fresh-session conformance
+migration. Its historical and current CAS consumers preserve the same controls;
+only the immutable protocol-1 archive retains its positive replay oracle.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The actor in every story is a researcher who works in a Jupyter notebook. The notebook runs on
@@ -283,7 +301,9 @@ from these steps.
   `records/test-runs/` and a timing record per test under `records/timing/` with run, revision,
   environment, input and phases. ([KS] FR-043, SC-016; constitution E6, E7.)
 - **FR-015 — Toolchain alignment.** The worker and `dsls/nbdsl` build with the Lean toolchain and
-  Mathlib revision that lean-cas-dsl `main` pins. (Constitution J9.)
+  Mathlib revision of the actual qualified consumer. This feature's recorded target is
+  lean-cas-dsl; feature 002 selects the current cas-dsl tuple. Matching worker/plugin
+  toolchains remain mandatory. (Constitution J9.)
 - **FR-016 — Focused tier and shared local hooks.** The complete tier-1 development check
   runs within 300 seconds (constitution E1). Commit and push hooks use the installed shared
   staged/outgoing syntax commands; complete product and consumer gates remain required in
@@ -352,9 +372,10 @@ from these steps.
 
 ## Assumptions
 
-- The CAS plugin, `KernelSession`, its transactions, owners and drain report are supplied by
-  lean-cas-dsl tasks T009, T011, T013, T021 to T023, T038 and T089. This repository carries them
-  across the wire.
+- The historical CAS plugin, `KernelSession`, transactions, owners and drain report are
+  supplied by lean-cas-dsl tasks T009, T011, T013, T021 to T023, T038 and T089. A separate
+  implementer in that owner delivers them through its own decomposed tasks; this repository
+  carries them across the wire. Current cas-dsl uses the separate feature 002 owner handoff.
 - The lifecycle validation phase `lifecycle-v2` and the final notebook acceptance (lean-cas-dsl
   T094, T095, T102, T107) are run by the independent assessor in lean-cas-dsl against a build of
   this repository.

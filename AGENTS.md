@@ -15,10 +15,13 @@ Julia/Oscar, Macaulay2, and Singular. The guide covers image pull/run commands,
 CI use, and the host launchers.
 
 Read the [constitution](.specify/memory/constitution.md) before any change. It
-states the roles, the permitted inputs and the rules. Work follows the task list
-of the active feature in `specs/` in document order.
-`.specify/feature.json` names the feature whose first unchecked task comes first
-in that execution order; set it with `jq` when that feature changes.
+states the roles, the permitted inputs and the rules. Work follows the selected
+feature's complete dependency table under the constitution's Work order. Use the
+existing authenticated exact-task assignment for a ready complete unit; do not infer
+predecessor completion or select an unrelated first-unchecked historical task.
+The native workflow owns the selected feature binding. Preserve every historical
+and current acceptance obligation and dispatch external prerequisites to separate
+implementers at their actual repositories.
 
 <!-- agent-memory:start -->
 # Agent memory
