@@ -233,6 +233,9 @@ multiplying factors, aggregate cost, priority, proposed remedy and remaining mea
 aggregate is the cost per call times every real multiplier. Optimization follows required
 functionality, except repair of a slow tier 1 (E1).
 
+The [feedback-loop specification](../../specs/000-feedback-loop/spec.md) maps E1 to E8 to
+commands, bounds and record locations, and lists the obligations not yet met.
+
 ## Roles and inputs
 
 | Role | Authors in this repository | Inputs |
@@ -284,7 +287,7 @@ specification, plan and task list into agreement through `speckit-specify`, `spe
 redefined article, MINOR for a new article or a material expansion, PATCH for wording. A review
 of a change checks it against every article that the change touches.
 
-**Version**: 4.0.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-12
+**Version**: 4.0.1 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-16
 
 [qc-constitution]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/.specify/memory/constitution.md#r5-gate-tiers-have-fixed-scopes
 [qc-local-check]: https://github.com/dzackgarza/ai-review-ci/blob/f433d939f06253434270c5ca7d2b1ebfce971904/README.md#qc-contract

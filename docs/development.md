@@ -27,7 +27,8 @@ just test         # complete product acceptance, see below
 global ai-review-ci **strict mypy** over `nbdsl_kernel` → the protocol
 roundtrip. Test tiers, the commit and push cadence, test-run logs and
 timing records follow articles E1 to E7 of the
-[constitution](../.specify/memory/constitution.md). The configured commit and push hooks
+[constitution](../.specify/memory/constitution.md). The [feedback-loop specification](../specs/000-feedback-loop/spec.md)
+records which command meets each article and which obligations are not yet met. The configured commit and push hooks
 delegate to the installed shared commands `ai-review-ci local-check --scope staged` and
 `ai-review-ci local-check --scope push`; they inspect the real Git candidate without a
 build, dependency installation or test suite. Tier 1 remains the complete focused
