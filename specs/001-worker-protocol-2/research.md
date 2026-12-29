@@ -110,11 +110,10 @@ the `sage -python` start of the frozen consumer baseline).
 
 The complete historical 4.36 T004/T012/T014 route remains binding. R9's BASELINE is
 the consumer, distinct from the candidate-worker argument and script/conformance
-checkout. The immutable c1e8375/4c6feda4.32 regression is a separate source route.
-Current002 T008 publishes a newly qualified generic tuple; the completed CAS173
-adapter precedes its installed T001 consumer. See the [exact route design](../002-cas-public-session/research.md#executable-compatible-historical-and-current-qualification).
+checkout. The immutable c1e8375/4c6feda 4.32 regression is a separate source route.
+Feature 002 T008 publishes the compatible generic worker. CAS T173 and T371 supply the adapter published in T372 for the installed T001 consumer. See the [exact route design](../002-cas-public-session/research.md#executable-compatible-historical-and-current-qualification).
 
-The amended Work order and [full dependency table](tasks.md#dependencies) preserve
+The amended Work order and [full dependency table](plan.md#dependencies) preserve
 all 17 tasks while replacing total document order. G includes ordinary commands T015,
 inert inspection T006 and T001 before source publication. T016/T017 retain complete
 independent P3 acceptance after T011 and ready higher-priority work; their former

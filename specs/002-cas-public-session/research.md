@@ -2,12 +2,10 @@
 
 ## Assignment, sources and completion
 
-This feature supplies the notebook side of current cas-dsl feature001 T055.
+This feature supplies the notebook side of the [CAS #31 installed assessment](https://github.com/dzackgarza/cas-dsl/blob/main/specs/003-version-3/records/V3-NB.md) at T055.
 Its implementation starts after the complete core transport gate T172.
 Notebook T008 first publishes the complete generic worker and plugin library on
-that gate's actual compiler/build tuple. The separate CAS T173 implementer
-compiles and qualifies its adapter against that publication, publishes it, and
-only then does notebook T001 qualify the installed CAS path. All original T055
+that gate's actual compiler/build tuple. CAS T173 and T371 supply the adapter. T372 publishes the tested plugin and tags the kernel. Notebook T001 checks that exact release through the installed kernel. All original T055
 work remains: four connected real-engine workflows across three areas, all 17
 assertions, complete lifecycle and inspection controls, and the frozen independent
 extension and replacement trials without accommodating edits.
@@ -24,8 +22,7 @@ and actually implemented, qualified and published before use.
 
 ## Existing public notebook boundary
 
-Feature001 T003 owns forward publication of the eight existing protocol-2
-commits and the trivia fix. Their source is inspectable but is not on the
+Feature 001 T003 integrates the eight existing protocol-2 commits and the trivia fix. The connected cell and inspection milestone includes their ancestry checks on main. Their source is inspectable but is not on the
 baseline's public implementation. Historical `K:` task IDs remain obligations
 of archived lean-cas-dsl; they are never aliases for current cas-dsl IDs.
 
@@ -58,15 +55,7 @@ multi-version release registry.
 
 ## Complete generic closure and the governing order amendment
 
-The current constitution's Work order is literal feature001 document order;
-its existing dependency table does not override it. This design requires an
-explicit major constitution amendment, followed by matching AGENTS, old
-spec/plan/tasks and new spec/plan/tasks at their proper gates. The amended rule
-selects an authorized owner work unit whose complete declared predecessors
-are published; the task tables and checked DOT determine prerequisites.
-It does not authorize skipping a prerequisite, changing a checklist state or
-self-delegating an external task. Until that amendment is actually adopted,
-this proposed graph is not execution authority.
+The [constitution](../../.specify/memory/constitution.md#work-order) now specifies the dependency order for each consumer. Follow the [feature 001 inputs](../001-worker-protocol-2/plan.md#dependencies) and [order across repositories](plan.md#order-across-repositories). Assign each supplier to its own implementer and verify the exact revision against its complete controls.
 
 The complete generic closure G is exactly these twelve existing tasks:
 
@@ -251,7 +240,7 @@ current receiver must replace that obsolete expectation with the actual public
 observation schema and render every required field. An inert UI description is
 not a packet of constructor inputs and never participates in transport.
 
-CAS T153/T173 must prepare the full public description during authorized
+The object inspection cases in CAS #30 T153 constrain the observations supplied by #31 T173 and T371. The plugin must prepare the full public description during authorized
 semantic execution and commit it through `setObservations`. Include the
 selected category/object/map context and endpoints; public declaration/definition
 and source attribution; chosen comparisons and their public identities; available public operations and their actual domains;

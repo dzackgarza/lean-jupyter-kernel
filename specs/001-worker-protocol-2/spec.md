@@ -22,8 +22,8 @@ pin is not a current CAS API. Each external prerequisite has owner-local child t
 and a separate implementer; no contributor here performs another repository's work.
 
 The amended order preserves all 17 tasks: the complete twelve-task generic closure
-feeds current002 T008; T004/T012/T014 still qualifies and releases the full 4.36 pair;
-T016→T017 remains the complete independent P3 branch. The unchanged4.32 archive
+feeds current feature 002 T008; T004/T012/T014 still qualifies and releases the full 4.36 pair;
+T016→T017 remains the complete independent P3 branch. The unchanged 4.32 archive
 regression uses its own script/conformance source. No historical pass or current
 generic check discharges another consumer obligation. See the [exact design](../002-cas-public-session/research.md)
 for complete matching tuples and the governing-order amendment. The first protocol-2
@@ -306,8 +306,7 @@ from these steps.
   recorder, reader and durable publication release. Integrate the existing worker,
   client, pytest and roundtrip events with that common route, preserving every field
   and record path above; introduce no second timing writer. Native
-  [Lean001 T008](https://github.com/dzackgarza/lean4/blob/cas-native-build-observations/specs/001-native-build-observations/tasks.md)
-  qualifies 4.32 before T003's retained archive use and 4.36 before T004/T012/T014.
+  [Native Lean T009 and T010](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/tasks.md) qualify 4.32 before T003 and 4.36 before T004, T012 and T014 respectively. Native T008 retains the complete historical assessment.
 - **FR-015 — Toolchain alignment.** The worker and `dsls/nbdsl` build with the Lean toolchain and
   Mathlib revision of the actual qualified consumer. This feature's recorded target is
   lean-cas-dsl; feature 002 selects the current cas-dsl tuple. Matching worker/plugin

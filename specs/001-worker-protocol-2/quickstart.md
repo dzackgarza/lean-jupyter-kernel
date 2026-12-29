@@ -17,8 +17,8 @@ After a run, the log is in `records/test-runs/<run-id>/log.txt` and the timing r
 `records/timing/<run-id>.jsonl`. A notebook session writes its application logs to the Jupyter
 runtime directory as `nbdsl-<kernel id>.worker.jsonl` and `nbdsl-<kernel id>.client.jsonl`.
 
-`just test-tier1` exists after T002; the shared `test-file` entry is published
-by T003 before its product gate. The focused entry prepares nothing; the
+`just test-tier1` exists after T002; T003 supplies the shared `test-file` entry
+in the merge candidate before its product check. The focused entry prepares nothing; the
 complete tier and consumer commands belong to their assigned private acceptance
 boundaries.
 

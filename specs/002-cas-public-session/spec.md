@@ -6,7 +6,7 @@
 
 **Implementation owner**: `lean-jupyter-kernel`, with a separately assigned implementer
 
-**Parent**: [cas-dsl feature 001, T055][parent]
+**Parent**: [cas-dsl #31, T055][parent]
 
 ## Purpose and priority
 
@@ -44,7 +44,7 @@ they are not an alternative implementation of categorical transport.
 
 | Repository | Required work and separate owner |
 | --- | --- |
-| `cas-dsl` | Complete T172 and producer T173; publish the actual public-session plugin adapter with semantic transactions, owned values and introspection; independently execute parent T055 |
+| `cas-dsl` | Complete #2 T172. Supply the session, transactions, owned values and introspection through #31 T173, T371 and T372. Run T176 on the connected examples and T178 and T177 on the baseline and extensions. Independently assess T055 and T056. |
 | `lean-categories` | Formal definitions/APIs and checked derived definitions used by the parent workflows and extension trials, under its own decomposed tasks |
 | `lean-cas-dsl-leaves` | Complete actual engine-backed category interfaces used by the selected workflows and replacement trial, under its own decomposed tasks |
 | `lean-jupyter-kernel` | Publish the compiler-compatible generic worker/plugin library through [T008](tasks.md), then implement T001–T007 against the actual CAS adapter; transport through the real worker, install the kernel, and qualify the live notebook path |
@@ -172,14 +172,13 @@ remaining distinct from missing native implementation (FR-001–FR-005).
   consume published [AI000 T001][timing-policy] and [QC000 T009][timing-release]:
   the shared recorder, reader and durable publication route, including every actual
   setup/test/computation/nested event. Reuse that route; add no second timing writer.
-  [Native Lean001 T008][older-native] must qualify 4.32 before feature001 T003's
-  retained-archive use and 4.36 before T004/T012/T014's historical use.
+  [Native Lean T009 and T010][older-native] qualify 4.32 before feature 001 T003 and 4.36 before T004, T012 and T014 respectively. Native T008 retains the complete historical assessment.
   The current candidate runs complete generic/native/NbDsl gates before its CAS adapter
   exists; T001–T007 later qualifies that published adapter. No pass discharges another
   route. Supply the exact worker/library revision and build tuple to the separate CAS
   adapter implementer. This producer needs no CAS adapter, future CAS startup `Profile`
   or downstream mathematical workload; T001 qualifies those actual CAS artifacts after
-  T173 publishes them. An old source signature or an `.olean` built with another compiler
+  T372 publishes the adapter from T173 and T371. An old source signature or an `.olean` built with another compiler
   does not satisfy this requirement.
 ### Key entities
 
@@ -193,7 +192,7 @@ remaining distinct from missing native implementation (FR-001–FR-005).
 - **SC-001:** The installed current session completes the four original connected workflows and all 17 assertions, with actual later-cell reuse and every parent T055 control.
 - **SC-002:** Every required failure/lifecycle/query/display case has the FR-001–FR-005 result, including zero implicit execution and exactly one display per committed result event.
 - **SC-003:** Every original frozen extension/replacement trial passes with zero accommodating edits and all public defining-map/continuation checks.
-- **SC-004:** Each required archive, historical, generic-current and installed-current qualification runs on its actual compatible tuple. Before its first actual setup/build/check it consumes the published AI000 T001/QC000 T009 recorder, reader and durable publication route; 4.32 and 4.36 caller routes first consume their native Lean001 T008 qualification. Each handoff consumes its complete published prerequisites, with no second recorder.
+- **SC-004:** Each required archive, historical, generic-current and installed-current qualification runs on its actual compatible tuple. Before its first actual setup/build/check it consumes the published AI000 T001/QC000 T009 recorder, reader and durable publication route; 4.32 and 4.36 callers first consume their native T009 and T010 qualifications respectively. Each handoff consumes its complete published prerequisites, with no second recorder.
 
 
 ### Fixed connected-workflow sources
@@ -237,8 +236,8 @@ The scope is the existing Linux shared math container (constitution E5). The act
 current session API is supplied by its separately qualified CAS owner; no archived
 symbol, compiler pin or completed prerequisite is assumed.
 
-[core]: https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/tasks.md#core-transport-gate
-[parent]: https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/tasks.md
+[core]: https://github.com/dzackgarza/cas-dsl/blob/main/specs/001-categorical-research-language/tasks.md
+[parent]: https://github.com/dzackgarza/cas-dsl/blob/main/specs/003-version-3/tasks.md
 [worker]: ../001-worker-protocol-2/spec.md
 [original-notebook]: https://github.com/dzackgarza/lean-cas-dsl/blob/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/notebooks/kernel-v1.ipynb
 [original-arithmetic]: https://github.com/dzackgarza/lean-cas-dsl/blob/db211fb85443cbc6f7b63d6cc4a3ff00f1d5fe43/examples/kernel-v1/01-selected-arithmetic.cas
@@ -250,4 +249,4 @@ symbol, compiler pin or completed prerequisite is assumed.
 
 [timing-policy]: https://github.com/dzackgarza/ai/blob/main/specs/000-feedback-loop/tasks.md
 [timing-release]: https://github.com/dzackgarza/ai-review-ci/blob/main/specs/000-feedback-loop/tasks.md
-[older-native]: https://github.com/dzackgarza/lean4/blob/cas-native-build-observations/specs/001-native-build-observations/tasks.md
+[older-native]: https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/tasks.md
