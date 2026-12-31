@@ -7,7 +7,7 @@ virtual document — that upgrade belongs to the milestone-2 document model.
 Cursor offsets are Unicode code points on both sides of the protocol.
 -/
 import Lean
-import Worker.Frontend
+import Worker.Cell
 
 namespace Worker.Query
 
@@ -131,64 +131,76 @@ def resolve? (cmdState : Elab.Command.State) (ident : String) : Option Name := I
     return some name
   return none
 
-def runMetaM (cmdState : Elab.Command.State) (x : MetaM α) : IO α := do
-  let scope := cmdState.scopes.head!
-  let ctx : Core.Context := {
-    fileName := "<query>"
-    fileMap := FileMap.ofString ""
-    options := scope.opts
-    currNamespace := scope.currNamespace
-    openDecls := scope.openDecls
-  }
-  let (a, _) ← (x.run').toIO ctx { env := cmdState.env }
-  return a
+/-- Direct type-head completion is a structural read of a committed declaration.
+A reducible or user-defined type head is not unfolded by a query. The owning
+DSL may publish further member names for its complete selected interface. -/
+private def directMembers (cmdState : Elab.Command.State) (stem : String) :
+    Array String := Id.run do
+  let components := stem.splitOn "."
+  if components.length < 2 then return #[]
+  let head := String.intercalate "." components.dropLast
+  let tail := components.getLast!
+  let some name := resolve? cmdState head | return #[]
+  let some declaration := cmdState.env.find? name | return #[]
+  let .const owner _ := declaration.type.consumeMData.getAppFn | return #[]
+  return cmdState.env.constants.fold (init := #[]) fun found candidate _ =>
+    if candidate.isInternal || candidate.hasMacroScopes || !owner.isPrefixOf candidate then found
+    else
+      let suffix := candidate.replacePrefix owner Name.anonymous
+      if suffix.isAnonymous then found
+      else if tail.isPrefixOf suffix.toString then
+        found.push (head ++ "." ++ suffix.toString)
+      else found
 
-/-- Type-aware dot completion: for `x.pre` where `x` resolves to a global
-constant whose type reduces (whnf) to an application headed by constant `C`,
-offer `C.*` members — generalized field notation — completing `pre`. `none`
-when the shape doesn't apply; the caller falls back to prefix completion. -/
-def dotCompletions (cmdState : Elab.Command.State) (code : String) (cursor : Nat)
-    : IO (Option (Nat × Array String)) := do
-  let (pref, start) := identPrefixAt code cursor
-  let parts := pref.splitOn "."
-  if parts.length < 2 then return none
-  let frag := parts.getLast!
-  let headStr := String.intercalate "." parts.dropLast
-  if headStr.isEmpty then return none
-  let some headName := resolve? cmdState headStr
-    | return none
-  let some ci := cmdState.env.find? headName
-    | return none
-  let tyHead ← runMetaM cmdState do
-    return (← Meta.whnf ci.type).getAppFn
-  let .const tyC _ := tyHead
-    | return none
-  let found := cmdState.env.constants.fold (init := #[]) fun acc n _ =>
-    if n.isInternal || n.hasMacroScopes then acc
-    else Id.run do
-      if tyC.isPrefixOf n then
-        let suffix := n.replacePrefix tyC Name.anonymous
-        if nameStartsWith frag.toName suffix && !suffix.isAnonymous then
-          return acc.push (headStr ++ "." ++ suffix.toString)
-      return acc
-  let results := finishResults found
-  if results.isEmpty then return none
-  return some (start, results)
+/-- The fixed native expression printer is non-extensible. Preserve the
+Unicode arrow on independent explicit function types without rewriting the
+contents of names, literals, or dependent binder annotations. -/
+private partial def inertType (type : Expr) : String :=
+  match type with
+  | .forallE _ domain body .default =>
+    if body.hasLooseBVars then toString type
+    else
+      let lhs := inertType domain
+      let lhs := if domain.isForall then "(" ++ lhs ++ ")" else lhs
+      lhs ++ " → " ++ inertType body
+  | _ => toString type
+
+/-- Purely syntactic completion and lookup in the committed environment.
+Neither candidate elaboration, native reduction, extensible pretty-printers nor
+documentation callbacks occur at this boundary. -/
+def retainedCompletions (cmdState : Elab.Command.State) (code : String) (cursor : Nat) :
+    Nat × Array String := Id.run do
+  let (stem, start, names) := completions cmdState code cursor
+  let mut supplied := #[]
+  let mut seen : Std.HashSet String := {}
+  for item in (Cell.getObservations cmdState.env).reverse do
+    if seen.contains item.name then continue
+    seen := seen.insert item.name
+    if stem.isPrefixOf item.name then supplied := supplied.push item.name
+    for member in item.members do
+      let qualified := item.name ++ "." ++ member
+      if stem.isPrefixOf qualified then supplied := supplied.push qualified
+  return (start, finishResults (names ++ supplied ++ directMembers cmdState stem))
 
 structure InspectResult where
-  name : Name
+  name : String
   type : String
   doc? : Option String
+  details : Lean.Json := .null
 
-def inspect (cmdState : Elab.Command.State) (code : String) (cursor : Nat)
-    : IO (Option InspectResult) := do
-  let some name := resolve? cmdState (identAt code cursor)
-    | return none
-  let some ci := cmdState.env.find? name
-    | return none
-  let type ← runMetaM cmdState do
-    return toString (← Meta.ppExpr ci.type)
-  let doc? ← findDocString? cmdState.env name
-  return some { name, type, doc? }
+def inspect (cmdState : Elab.Command.State) (code : String) (cursor : Nat) :
+    Option InspectResult := do
+  let ident := identAt code cursor
+  -- Source contexts retain declarations in lexical order, including shadowed names.
+  -- Only the latest visible declaration owns an unqualified occurrence here.
+  if let some entry := (Cell.getObservations cmdState.env).reverse.find? (·.name == ident) then
+    return { name := entry.name, type := entry.type, doc? := entry.doc, details := entry.details }
+  let name ← resolve? cmdState ident
+  let ci ← cmdState.env.find? name
+  -- Expr's structural representation is pure and cannot run a delaborator.
+  -- Read only the retained plain Markdown extension. The general docstring
+  -- API may invoke Verso renderers and documentation extensions.
+  let doc := docStringExt.find? (level := .server) cmdState.env name
+  return { name := name.toString, type := inertType ci.type, doc? := doc }
 
 end Worker.Query

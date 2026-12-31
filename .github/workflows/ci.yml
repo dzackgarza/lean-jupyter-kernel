@@ -97,10 +97,18 @@ jobs:
       - name: Journey 1 — clean installed NbDsl notebook
         run: pytest nbdsl_kernel/tests/test_clean_install.py
 
-      - name: wire protocol + recovery
+      - name: wire protocol + worker loss
         run: |
           pytest nbdsl_kernel/tests/test_identity.py \
               nbdsl_kernel/tests/test_restart.py
+
+      - name: protocol 2 controls
+        run: |
+          pytest nbdsl_kernel/tests/test_native_v2.py \
+              nbdsl_kernel/tests/test_native_session.py \
+              nbdsl_kernel/tests/test_request_controls.py \
+              nbdsl_kernel/tests/test_cas_display.py \
+              nbdsl_kernel/tests/test_roundtrip_cleanup.py
 
       - name: worker resolve and inspection
         run: |
@@ -127,11 +135,18 @@ jobs:
       - name: release projections agree with release.toml
         run: python3 scripts/release_projection.py check
 
+      # Protocol 2 cannot run in the frozen consumer, whose client speaks
+      # protocol 1. The archive keeps its own script, worker and client.
+      - uses: actions/checkout@v7
+        with:
+          ref: c1e837554b4931709655beb2a32343d1f2ef5114
+          path: protocol-1-archive
+
       # Toolchain for the consumer's Lake graph (qualification builds the
       # candidate worker through that graph, not a root rebuild here).
       - uses: leanprover/lean-action@v1
         with:
-          lake-package-directory: worker
+          lake-package-directory: protocol-1-archive/worker
           auto-config: false
           build: false
           use-mathlib-cache: false
@@ -157,10 +172,11 @@ jobs:
           path: ~/.cache/mathlib
           key: consumer-mathlib-${{ runner.os }}-${{ hashFiles('scripts/qualify_consumer.sh') }}
 
-      - name: qualify the exact kernel candidate against the frozen consumer
+      - name: qualify the protocol-1 archive against its frozen consumer
         shell: micromamba-shell {0}
+        working-directory: protocol-1-archive
         env:
-          KERNEL_GIT_URL: file://${{ github.workspace }}
+          KERNEL_GIT_URL: file://${{ github.workspace }}/protocol-1-archive
         run: scripts/qualify_consumer.sh "$(git rev-parse HEAD)" "$RUNNER_TEMP/qualification"
 
   frontend:

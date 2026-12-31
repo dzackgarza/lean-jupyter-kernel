@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .protocol import CompleteOk, InspectOk
+from .cas_display import render_inspection
 from .worker import WireProtocolError, WorkerDied
 
 if TYPE_CHECKING:
@@ -27,9 +28,7 @@ async def do_complete(kernel: NbDslKernel, code: str, cursor_pos: int) -> Jupyte
         "metadata": {},
     }
     try:
-        # Query requests are a valid first interaction. Bootstrap the
-        # same prelude and init-cell state as execute_request.
-        kernel._ensure_worker()
+        kernel.worker.require_session()
         if kernel._init_error:
             return {
                 **empty,
@@ -79,8 +78,7 @@ async def do_inspect(
         "metadata": {},
     }
     try:
-        # Inspection, like completion, may bootstrap a fresh kernel.
-        kernel._ensure_worker()
+        kernel.worker.require_session()
         if kernel._init_error:
             return {
                 "status": "error",
@@ -88,7 +86,7 @@ async def do_inspect(
                 "evalue": kernel._init_error,
                 "traceback": [kernel._init_error],
             }
-        rep = kernel.worker.inspect(code, cursor_pos)
+        rep = kernel.worker.inspect(code, cursor_pos, detail_level)
     except (WireProtocolError, WorkerDied, TimeoutError) as e:
         # Fail loudly: a dead worker must not masquerade as "not found".
         return {
@@ -114,7 +112,7 @@ async def do_inspect(
             "status": "ok",
             "found": True,
             "data": {"text/plain": rep.hover, "text/markdown": rep.hover},
-            "metadata": {},
+            "metadata": rep.details or {},
         }
     text = f"{rep.name} : {rep.type_}"
     if rep.doc:
@@ -122,6 +120,6 @@ async def do_inspect(
     return {
         "status": "ok",
         "found": True,
-        "data": {"text/plain": text},
-        "metadata": {},
+        "data": render_inspection(text, rep.details) if rep.details else {"text/plain": text},
+        "metadata": rep.details or {},
     }

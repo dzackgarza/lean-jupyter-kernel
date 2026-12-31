@@ -57,11 +57,10 @@ notebooks tree).
   (`sage.all`-style); expect tens of seconds cold, faster warm, and a
   multi-GB worker RSS. Budget memory per concurrent kernel.
 - **Interrupt**: cooperative cancel (~0.2 s) when elaboration passes
-  checkpoints; otherwise kill + recovery (session cache or replay in REPL
-  mode, prefix revalidation in document mode).
-- **The session cache** lives in a per-kernel tempdir, is keyed by
-  prelude + ledger, and is disabled in sandbox mode (the sandboxed worker
-  cannot write outside its private tmpfs).
+  checkpoints; otherwise the reply is `unavailable/draining` and the worker
+  keeps running. Restart the kernel to end it.
+- **Worker loss**: the next cell reports `worker_absent`. Nothing is
+  replayed. Restart the kernel and run the cells again.
 - **Sandbox mode** (`--sandbox`): bubblewrap allowlist — project and
   toolchain read-only, private `/tmp`, no network, no foreign pids,
   `--die-with-parent`. A process boundary is not a security sandbox; this

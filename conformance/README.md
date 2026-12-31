@@ -17,5 +17,5 @@ qualification on memory-constrained hosts.
 
 | id | proves |
 | --- | --- |
-| NbDsl journeys | success commit, error/parse rollback, output transport, cancel, Lean queries, recovery, independent-session absence |
-| casdsl extension | extension state visible only in originating session, rich MIME, survives recovery, Sage assert + Lean constant completion |
+| NbDsl journeys | success commit, error/parse rollback, output transport, cancel, Lean queries, worker loss reported without replay, new session bound only by resubmission, independent-session absence |
+| casdsl extension | extension state visible only in originating session, rich MIME, absent after worker loss until resubmitted, Sage assert + Lean constant completion |

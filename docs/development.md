@@ -54,21 +54,21 @@ package subsystem.
 
 ## Test suites — what proves what
 
-The descriptions below inventory the retained baseline suite. Its replay/cache
-expectations belong only to the immutable protocol-1 archive. Feature001 T003
-migrates the complete installed protocol-2 loss/fresh-session controls before its
-product gate; T013 reconciles the corresponding current documentation. The
-[current route design](../specs/002-cas-public-session/research.md#protocol-2-conformance-before-the-first-product-gate)
-fixes those distinct expectations without claiming the migration implemented.
+The suites check protocol 2: a lost worker is reported and nothing is
+replayed. Only the immutable protocol-1 archive, which the `compat` job of CI
+runs, keeps the replay and cache expectations
+([design](../specs/002-cas-public-session/research.md#protocol-2-conformance-before-the-first-product-gate)).
 
 | Suite | Runs | Proves |
 | --- | --- | --- |
 | `nbdsl_kernel/tests/roundtrip.py` | bare worker, raw JSON (stdlib only) | the wire protocol itself: framing, atomicity/rollback (incl. registry state), cross-cell scope state, Unicode columns, stdout isolation, multi-command message/sorry accumulation, sorries, DSL sequence + structured output, predicates, is_complete, completion (prefix + dot), hover, cooperative cancel timing, clean shutdown. **Independent oracle: keep its codec duplicated, never import the client's.** |
-| `nbdsl_kernel/tests/test_e2e.py` | installed kernelspec via jupyter_client | the full stack: eval/state, failure isolation, DSL output through Jupyter, complete/inspect requests, interrupt → cache restore (and registry surviving the olean round-trip), uncacheable-state → replay fallback, init cell (success and loud failure), document-order semantics incl. the staleness broadcast, driven by raw comm messages exactly as JupyterLab sends them |
+| `nbdsl_kernel/tests/test_e2e.py` | installed kernelspec via jupyter_client | the full stack: eval/state, failure isolation, DSL output through Jupyter, complete/inspect requests, interrupt with the committed state and open scope kept in the same worker, init cell (success and loud failure), document-order semantics incl. the staleness broadcast, driven by raw comm messages exactly as JupyterLab sends them |
 | `nbdsl_kernel/tests/test_clean_install.py` | built adapter wheel in a fresh venv | Journey 1: install kernelspec against in-repo `dsls/nbdsl`, run Lean + NbDsl cells, confirm the live worker exe is the project's built binary |
-| `conformance/test_semantic.py` | installed `nbdsl` / `casdsl` kernelspecs | NbDsl: rollback, cancel, output transport, Lean queries, recovery. lean-cas-dsl: extension visibility, rich MIME, recovery, Sage assert (checkout owned by qualification via `CONFORMANCE_CAS_DSL`) |
+| `conformance/test_semantic.py` | installed `nbdsl` / `casdsl` kernelspecs | NbDsl: rollback, cancel, output transport, Lean queries, worker loss and a fresh session. lean-cas-dsl: extension visibility, rich MIME, worker loss and a fresh session, Sage assert (checkout owned by qualification via `CONFORMANCE_CAS_DSL`) |
 | `nbdsl_kernel/tests/test_identity.py` | bare worker | wire-protocol gate: `check_wire_protocol` refuses a mismatched `ready.protocol`; a live worker must speak `WIRE_PROTOCOL` |
-| `nbdsl_kernel/tests/test_restart.py` | production WorkerClient + live kernelspec, mathlib-free (`Init` prelude) | recovery laws: failed mid-replay must not consume the ledger; cache restore then kill again must recover; worker death restarts transparently; external-effect + death does not re-run the cell |
+| `nbdsl_kernel/tests/test_restart.py` | production WorkerClient + live kernelspec, mathlib-free (`Init` prelude) | loss laws: replay is refused; a fresh session has a new nonce and none of the old definitions; a dead worker stays absent; an external effect followed by death does not re-run the cell |
+| `nbdsl_kernel/tests/test_native_v2.py`, `test_native_session.py`, `test_request_controls.py` | bare worker and production client, mathlib-free | handshake, request admission, queries, cancellation, receipts and native cell sessions of protocol 2 |
+| `nbdsl_kernel/tests/test_cas_display.py` | rendering only | committed observations render once, without executing a query |
 | `nbdsl_kernel/tests/test_inspect.py` | production WorkerClient, mathlib-free (`Lean` prelude) | inspection discriminates under a plugin catch-all: a low-priority bare-`term` command used to make every `inspect` answer with that syntax declaration's docstring, shadowing real constants. Reproduced in plain Lean, no plugin needed |
 | `nbdsl_kernel/tests/sandbox_check.py` | production WorkerClient under bwrap | optional local sandbox proof (not a PR blocking gate; issue #1 lists hostile-notebook sandbox certification as a non-goal) |
 | `jupyterlab_nbdsl/` `jlpm test` | node, no browser | tokenizer (incl. `:=`, unicode, custom keywords), document message builder, stale-class computation, path-payload validation |
@@ -81,15 +81,15 @@ by `test_worker_resolve.py` and real `lean-cas-dsl` qualification.
 Test-harness lore paid for in debugging time: match Jupyter replies by
 `parent_header.msg_id` in a loop (never assert on "the next reply" — stale
 replies race), and remember several e2e tests are order-dependent on the
-module-scoped kernel (document-mode recovery differs from REPL, so the
-interrupt test must precede the document test).
+module-scoped kernel (the interrupt test must precede the document test).
 
 ## CI (`.github/workflows/ci.yml`)
 
 Four jobs on push/PR: `worker` (mathlib-free build + boundary grep),
 `dsl` (mathlib cache → builds → in-repo mypy.ini → roundtrip → E2E,
-Journey 1, recovery, NbDsl semantic journeys), `compat` (release projection
-plus frozen-consumer qualification with concrete Sage/Jupyter gates), and
+Journey 1, protocol 2 controls, NbDsl semantic journeys), `compat` (release
+projection plus the protocol-1 archive `c1e8375`, qualified by its own script
+against its frozen consumer with concrete Sage/Jupyter gates), and
 `frontend` (jlpm install/test + clean wheel install/activation).
 
 ## Ceilings & parked work (deliberate, not forgotten)
@@ -97,15 +97,9 @@ plus frozen-consumer qualification with concrete Sage/Jupyter gates), and
 - Snapshots are never garbage-collected; memory grows with committed cells.
 - Prefix completion is an environment scan (dot completion is type-aware);
   full expected-type-aware completion would use `Lean.Server.Completion`.
-- The session cache refuses open scopes / `variable` decls /
-  syntax-valued options (falls back to replay) and is validated by the ledger
-  key plus the selected module/scope hashes and load success, not by replay
-  comparison.
 - `predicate` records the object part only; the iso-invariance
   (functoriality through `core(C)`) obligation is the designed next step,
   as is a registered free-group functor making `#via B ∈ Groups` resolve.
-- Mixed console+notebook sessions: document-mode recovery drops REPL
-  history (document state wins).
 
 ## Debugging the worker
 

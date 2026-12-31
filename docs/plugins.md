@@ -9,11 +9,13 @@ DSL is flows through what importing its prelude does to the environment.
 
 1. **A Lake package** that `require`s the core package `«nbdsl-worker»`
    (path or git) — for exactly one library, `Worker`. The only legal import
-   today is `Worker.Output`; nothing under `Worker.*` may be shadowed or
-   extended.
+   for outputs is `Worker.Output`; language-owned transactions and inert
+   observations use the public `Worker.Cell` lifecycle. Plugins must not
+   shadow worker modules or replace their native resource supervisor.
 2. **One prelude module** — the entry point. Importing it must bring: the
    surface syntax and command elaborators, the semantic state (as
-   persistent env extensions), the standard library, and docstrings.
+   persistent env extensions), the standard library, docstrings, and its
+   registered `Worker.Cell` lifecycle for language mode.
 3. *(Optional)* rich outputs via `Worker.emitOutput`, with namespaced MIME
    types (`application/vnd.<dsl>.<kind>+json`) always alongside
    `text/plain`.
@@ -23,27 +25,24 @@ DSL is flows through what importing its prelude does to the environment.
 
 ## The plugin laws
 
-The invariants the core silently relies on:
+The core retains committed native environments, not replayable source:
 
-- **All semantic state lives in the `Environment`** (persistent env
-  extensions), never in module-level `IO.Ref`s. This is the load-bearing
-  law: snapshots, cell atomicity/rollback, restart replay, the olean
-  session cache, and staleness all derive from it — and all silently break
-  without it. (The output sink is exempt: it is rendering, request-local,
-  and core-owned.)
-- **Commands are deterministically replayable** — replaying the committed
-  cell sources must reconstruct the same state (the restart invariant).
-- Long computations should pass elaboration checkpoints so cooperative
-  cancellation works; pure interpreted loops fall back to kill+replay.
-- Never touch stdout framing or the control fds.
+- Committed mathematical state and observations belong to the environment.
+  Pending transport identities, actual live owners and consumed rights
+  belong to the resource supervisor and must not be rolled back.
+- Language plugins register their lifecycle in `Worker.Cell`.
+  Prepare complete output and inert query descriptors
+  during authorized execution; publish them with the native transaction
+  only at the final commit gate. Abort must discard staged data.
+- Long computations must support cooperative cancellation or report their
+  actual unavailability. No automatic force, retry, source replay or
+  cache restoration.
+- Never touch control framing or invoke a provider, proof search or
+  dynamic formatter from a query.
 
-The payoff: obey the state law and the core provides cell atomicity,
-document-order semantics, sorry tracking, staleness marking, session
-caching, and crash recovery — with zero plugin code. Completion and
-inspection resolve Lean-environment names (declarations, opens, namespaces).
-Extension-backed registrations are visible through ordinary execution and
-rich output; a dedicated plugin query contract for completion/inspection is
-future work.
+The core supplies explicit-parent execution, atomic publication, diagnostics,
+and document staleness. Inspect/complete only consult committed descriptors
+and native names; a query cannot run a predecessor.
 
 ## Reducibility
 
@@ -61,7 +60,7 @@ lake build YourDsl
 
 python -m nbdsl_kernel.install \
   --project /path/to/your-dsl-package \
-  --prelude-module Your.Prelude \
+  --prelude-module Your.Prelude --session-mode language \
   --name yourdsl --display-name "YourDsl (Lean 4)" \
   [--init-cell "set_option ... "] [--sandbox]
 ```
@@ -72,13 +71,26 @@ Kernelspec knobs (all in `nbdsl_kernel/nbdsl_kernel/install.py`):
 | --- | --- |
 | `--project` | Lake project the worker runs in (cwd; elan resolves its pinned toolchain) |
 | `--prelude-module` | the plugin manifest (env `NBDSL_PRELUDE`) |
+| `--session-mode` | `native` (default) owns ordinary Lean command transactions; `language` requires the prelude's actual registered lifecycle (env `NBDSL_SESSION_MODE`) |
 | `--name` / `--display-name` | kernelspec identity |
 | `--init-cell` | commands run once after worker start, becoming the session's base snapshot — the only way to set `set_option` defaults (they don't cross module import). Failure is loud, per execute. |
-| `--sandbox` | run the worker under bubblewrap: project + toolchain read-only, private `/tmp`, no network, dies with the kernel (env `NBDSL_SANDBOX=1`; disables the session cache) |
+| `--sandbox` | run the worker under bubblewrap: project + toolchain read-only, private `/tmp`, no network, dies with the kernel (env `NBDSL_SANDBOX=1`) |
 
 The worker binary is resolved from the project's own build tree, a git
 dependency under `.lake/packages/`, or a path dependency at the directory
 the Lake manifest records — so a downstream package never copies the exe.
+
+Native mode has its own fixed `lean-native-command` profile and rejects CAS
+profile configuration. Language mode reports the actual prelude owner's frozen
+profile; the adapter verifies its configured identity before sending source.
+A missing language lifecycle is a startup failure, never a native fallback.
+
+CAS mathematical display retains the source owner's actual declaration and
+selected-structure qualifiers in the same committed event. Information messages
+whose native positions belong to that CAS command are diagnostic accompaniment;
+set `NBDSL_SHOW_INFORMATION=1` to show them. Explicit Lean `#check` and `#eval`
+results outside that command, warnings, sorries, and errors retain their normal
+output, including in cells that mix Lean and CAS commands.
 
 ## Constraints to know
 

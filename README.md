@@ -14,6 +14,20 @@ A cell commits only if it elaborates with no error-severity diagnostic;
 a failed or cancelled cell publishes nothing. The rules are articles J3
 and J4 of the [constitution](.specify/memory/constitution.md).
 
+**Document-order semantics uses explicit committed parents.**
+The notebook tracks whether a cell still has a committed snapshot for its
+visible predecessors. Editing or moving a predecessor marks dependent cells
+stale. Executing a dependent cell with a missing parent fails with
+`SnapshotUnavailable`; it never executes another cell implicitly.
+Users explicitly execute the changed predecessors. Unchanged committed
+prefixes can be reused without rerunning them.
+
+The execution-order REPL model remains available for clients without the
+document comm. Each submitted cell names its current parent. Both modes use
+the same snapshot DAG and atomic cell publication. Worker loss is a resource
+failure, not authorization to recreate the session by replay or an olean
+cache. Queries are inert and do not start a worker.
+
 Consumed by:
 
 - [lean-cas-dsl](https://github.com/dzackgarza/lean-cas-dsl) — a
@@ -84,8 +98,8 @@ proof.
 - Cells are trusted — no sandbox certification for hostile notebooks (opt-in
   bubblewrap available).
 - Snapshot memory grows with committed cells (no GC).
-- Plugin query contract for extension-backed completion/inspection is future
-  work.
+- Plugins prepare immutable extension-backed observation descriptors during
+  authorized execution; the worker reads only committed descriptors.
 
 ## License
 

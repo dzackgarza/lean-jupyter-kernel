@@ -35,6 +35,7 @@ def _build_spec(args: argparse.Namespace, project: Path) -> dict[str, Any]:
         "interrupt_mode": "message",
         "env": {
             "NBDSL_PRELUDE": args.prelude_module,
+            "NBDSL_SESSION_MODE": args.session_mode,
             "NBDSL_LANGUAGE_NAME": args.language_name,
             "NBDSL_MIMETYPE": args.mimetype,
             "NBDSL_LANGUAGE_EXT": args.file_extension,
@@ -43,6 +44,7 @@ def _build_spec(args: argparse.Namespace, project: Path) -> dict[str, Any]:
             "nbdsl": {
                 "project_root": str(project),
                 "prelude_module": args.prelude_module,
+                "session_mode": args.session_mode,
             }
         },
     }
@@ -60,6 +62,10 @@ def _build_parser() -> argparse.ArgumentParser:
         "--project", required=True, help="absolute path to the nbdsl Lake project"
     )
     p.add_argument("--name", default="nbdsl", help="kernelspec name")
+    p.add_argument(
+        "--session-mode", choices=("native", "language"), default="native",
+        help="native Lean commands, or the prelude's required language transaction adapter",
+    )
     p.add_argument(
         "--prelude-module",
         default="NbDsl.Notebook",
