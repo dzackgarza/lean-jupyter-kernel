@@ -1,35 +1,57 @@
 """Display is an inert projection of committed source and runtime data."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, cast
+
+import pytest
+
 from nbdsl_kernel.cas_display import render_committed, render_inspection
 
+if TYPE_CHECKING:
+    from nbdsl_kernel.kernel import NbDslKernel
 
-def definition(convention, packet, *, has_packet=True, source=None):
+
+def plain(result: dict[str, object]) -> str:
+    text = result["text/plain"]
+    assert isinstance(text, str)
+    return text
+
+
+def latex(result: dict[str, object]) -> str:
+    text = result["text/latex"]
+    assert isinstance(text, str)
+    return text
+
+
+def definition(convention: str, packet: object, *, has_packet: bool = True,
+               source: dict[str, object] | None = None) -> dict[str, Any]:
     return {"name": "a_b", "type": "selected type", "scalarConvention": convention,
             "source": source or {"context": [{"name": "B", "role": "selectedStructure"}]},
             "runtime": {"packet": packet, "hasPacket": has_packet}}
 
 
-def test_integer_and_rational_display_preserves_source():
-    for convention, packet, plain, latex in [
+def test_integer_and_rational_display_preserves_source() -> None:
+    for convention, packet, value, formula in [
         ("integer", -17, "-17", "-17"),
         ("rational", [-2, 3], "-2/3", r"-\frac{2}{3}"),
         ("rational", [2, 1], "2", "2"),
     ]:
         record = definition(convention, packet)
         result = render_committed({"text/plain": "holds"}, {"cas_definitions": [record]})
-        assert result["text/plain"] == f"a_b : selected type = {plain}"
-        assert latex in result["text/latex"]
-        assert r"a\_b" in result["text/latex"]
+        assert result["text/plain"] == f"a_b : selected type = {value}"
+        assert formula in latex(result)
+        assert r"a\_b" in latex(result)
         assert result["application/vnd.cas.bindings+json"] == [record]
 
 
-def test_native_two_slot_record_not_rational():
+def test_native_two_slot_record_not_rational() -> None:
     record = definition("native", [2, 3])
     result = render_committed({"text/plain": "holds"}, {"cas_definitions": [record]})
-    assert "Stored data: [2, 3]" in result["text/plain"]
+    assert "Stored data: [2, 3]" in plain(result)
     assert "text/latex" not in result
 
 
-def test_no_invented_scalar_or_forced_native_value():
+def test_no_invented_scalar_or_forced_native_value() -> None:
     for convention, packet, has_packet in [
         ("rational", [2, 4], True),
         ("rational", [1, 0], True),
@@ -43,17 +65,17 @@ def test_no_invented_scalar_or_forced_native_value():
         assert result["application/vnd.cas.bindings+json"] == [record]
 
 
-def test_preserves_explicit_inspection_and_user_output():
+def test_preserves_explicit_inspection_and_user_output() -> None:
     record = definition("integer", 3)
     assert render_committed({"text/plain": "Lean output"}, {}) == {"text/plain": "Lean output"}
     result = render_committed({"text/plain": "holds: P\nselected hypothesis h"},
                               {"cas_definitions": [record]})
-    assert result["text/plain"].startswith("holds: P\nselected hypothesis h")
+    assert plain(result).startswith("holds: P\nselected hypothesis h")
     assert "text/latex" not in result
 
 
-def test_inspection_separates_types_and_provider_inventory():
-    details = {
+def test_inspection_separates_types_and_provider_inventory() -> None:
+    details: dict[str, object] = {
         "source": {"context": [{"name": "R", "role": "parameter"}],
                    "descriptions": ["Ring"]},
         "runtime": {"hasPacket": False, "availableAtPreparation": False,
@@ -69,14 +91,14 @@ def test_inspection_separates_types_and_provider_inventory():
     }
     result = render_inspection("x : R", details)
     assert result["application/vnd.cas.binding+json"] is details
-    text = result["text/plain"]
+    text = plain(result)
     for fragment in ["parameter R : Ring", "Availability at publication: unavailable",
                      "op / typed", "actual-command", "no permitted registration forms",
                      "missing comparison"]:
         assert fragment in text
 
 
-def test_inspection_uses_actual_routine_frames_without_invented_names():
+def test_inspection_uses_actual_routine_frames_without_invented_names() -> None:
     direct = {
         "producer": {"kind": "invocation", "target": {"operation": "op.rings.add"}},
         "routines": [{"requestId": 0, "observations": [
@@ -91,9 +113,9 @@ def test_inspection_uses_actual_routine_frames_without_invented_names():
     inherited = {"producer": {"kind": "invocation"}, "routines": [
         {"requestId": 4, "observations": None}
     ]}
-    details = {"runtime": {"completions": [direct, inherited]}}
+    details: dict[str, object] = {"runtime": {"completions": [direct, inherited]}}
     result = render_inspection("a : ℤ", details)
-    text = result["text/plain"]
+    text = plain(result)
     for fragment in ["Received request 0", "entrypoint: peer.add", "delegated: engine.add",
                      "/peer.py:12", "a" * 64, "b" * 64,
                      "def add(x): return x + 1", "Actual routine documentation.",
@@ -103,8 +125,8 @@ def test_inspection_uses_actual_routine_frames_without_invented_names():
     assert result["application/vnd.cas.binding+json"] is details
 
 
-def test_display_retains_declared_qualifications_in_plain_and_generated_latex():
-    source = {"context": [{"name": "basis"}, {"name": "root"}, {"name": "basis"}]}
+def test_display_retains_declared_qualifications_in_plain_and_generated_latex() -> None:
+    source: dict[str, object] = {"context": [{"name": "basis"}, {"name": "root"}, {"name": "basis"}]}
     record = definition("rational", [2, 3], source=source)
     record.update(sourceExpression="evaluate(poly, chosen_root)", qualifications=[
         {"binding": {"session": "original", "serial": 4}, "index": 0,
@@ -117,36 +139,38 @@ def test_display_retains_declared_qualifications_in_plain_and_generated_latex():
     for text in ["evaluate(poly, chosen_root)", "basis (declaration 1)", "original_basis",
                  "ChosenRoot polynomial", "chosen_root", "RootCategory polynomial",
                  "chosen_comparison"]:
-        assert text in result["text/plain"]
-        assert text.replace("_", r"\_") in result["text/latex"]
+        assert text in plain(result)
+        assert text.replace("_", r"\_") in latex(result)
     assert result["application/vnd.cas.bindings+json"] == [record]
     assert record["qualifications"][0]["binding"] == {"session": "original", "serial": 4}
 
 
-def test_cas_information_is_opt_in_without_hiding_mixed_native_output(monkeypatch):
+def test_cas_information_is_opt_in_without_hiding_mixed_native_output(
+        monkeypatch: pytest.MonkeyPatch) -> None:
     from nbdsl_kernel.protocol import ExecuteReply
     from nbdsl_kernel.rendering import publish_reply
 
     class Sink:
-        _published = set()
+        _published: set[tuple[str, str, str]]
         iopub_socket = None
         execution_count = 1
 
-        def __init__(self):
-            self.streams = []
-            self.responses = []
+        def __init__(self) -> None:
+            self.streams: list[tuple[str, str]] = []
+            self.responses: list[tuple[str, dict[str, object]]] = []
             self._published = set()
 
-        def _stream(self, name, text):
+        def _stream(self, name: str, text: str) -> None:
             self.streams.append((name, text))
 
-        def send_response(self, socket, kind, data):
+        def send_response(self, socket: object, kind: str, data: dict[str, object]) -> None:
             self.responses.append((kind, data))
 
     # The two Unicode characters preceding the command occupy two columns, not
     # their UTF-8 byte lengths. End positions are exclusive, as in native Syntax.
     span = {"start": {"line": 2, "column": 3}, "end": {"line": 2, "column": 17}}
-    def diagnostic(message, column, severity="information", line=2):
+    def diagnostic(message: str, column: int, severity: str = "information",
+                   line: int = 2) -> dict[str, object]:
         return {"message": message, "severity": severity, "start": {"line": line, "column": column}}
     reply = ExecuteReply.model_validate({
         "status": "ok", "worker_nonce": "actual-worker", "snapshot": "1", "parent_snapshot": "0",
@@ -159,17 +183,20 @@ def test_cas_information_is_opt_in_without_hiding_mixed_native_output(monkeypatc
         "outputs": [{"result_id": "original-result", "mime": {"text/plain": "holds"},
                      "metadata": {"cas_command_span": span}}],
     })
+    def publish(target: Sink, batch: ExecuteReply) -> None:
+        publish_reply(cast("NbDslKernel", target), batch)
+
     monkeypatch.delenv("NBDSL_SHOW_INFORMATION", raising=False)
     sink = Sink()
-    publish_reply(sink, reply)
+    publish(sink, reply)
     assert sink.streams == [("stdout", "#check before\n"), ("stdout", "#eval after\n"),
                             ("stderr", "warning\n"), ("stderr", "⚠ sorry at 2:6\noriginal goal\n")]
     assert len(sink.responses) == 1
-    publish_reply(sink, reply)
+    publish(sink, reply)
     assert len(sink.responses) == 1
     monkeypatch.setenv("NBDSL_SHOW_INFORMATION", "1")
     observed = Sink()
-    publish_reply(observed, reply)
+    publish(observed, reply)
     assert ("stdout", "CAS detail\n") in observed.streams
     assert ("stdout", "CAS Unicode detail\n") in observed.streams
     assert len(observed.responses) == 1
@@ -179,5 +206,5 @@ def test_cas_information_is_opt_in_without_hiding_mixed_native_output(monkeypatc
         monkeypatch.delenv("NBDSL_SHOW_INFORMATION", raising=False)
         unclassified = reply.model_copy(update={"outputs": [reply.outputs[0].model_copy(update={"metadata": metadata})]})
         visible = Sink()
-        publish_reply(visible, unclassified)
+        publish(visible, unclassified)
         assert ("stdout", "CAS detail\n") in visible.streams

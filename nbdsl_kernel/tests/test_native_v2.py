@@ -87,7 +87,8 @@ class Wire:
         header = bytearray()
         while not header.endswith(b"\n"):
             header.extend(exact(1))
-        return json.loads(exact(int(header)))
+        frame: dict = json.loads(exact(int(header)))
+        return frame
 
     def negotiate(self) -> None:
         self.ready = self.read()

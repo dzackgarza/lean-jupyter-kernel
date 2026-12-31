@@ -83,6 +83,7 @@ class Worker:
         self._rid = 0
         self.snapshot = "0"
         self.nonce = ""
+        self.profile_sha256 = ""
 
     def header(self, rid: str, op: str) -> dict:
         return {"op": op, "protocol": 2, "worker_nonce": self.nonce, "request_id": rid}

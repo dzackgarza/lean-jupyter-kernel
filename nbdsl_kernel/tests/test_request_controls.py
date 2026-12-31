@@ -10,7 +10,7 @@ import os
 import unittest
 from collections import deque
 from types import SimpleNamespace
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from nbdsl_kernel.protocol import CancelReply, CommitStatusReply, InspectOk
 from nbdsl_kernel import handlers
@@ -19,6 +19,9 @@ from nbdsl_kernel.worker import (
 )
 from nbdsl_kernel.worker.frames import FrameReader, RawFrame
 from nbdsl_kernel.worker.errors import RequestRejected
+
+if TYPE_CHECKING:
+    from nbdsl_kernel.kernel import NbDslKernel
 
 NONCE = "request-control-worker"
 PROFILE = "a" * 64
@@ -101,7 +104,7 @@ class RequestControls(unittest.TestCase):
         with self.assertRaises(WorkerUnavailable):
             client.execute("original candidate")
         inspected = client.inspect("buffer", 2)
-        self.assertIsInstance(inspected, InspectOk)
+        assert isinstance(inspected, InspectOk)
         self.assertFalse(inspected.found)
         self.assertEqual(client.snapshot, 0)
         self.assertEqual(client._pending, {})
@@ -150,8 +153,9 @@ class RequestControls(unittest.TestCase):
             client.execute("one explicit candidate")
         self.assertEqual(failed.exception.reason, "commit_reply_unavailable")
         self.assertFalse(failed.exception.indeterminate)
-        self.assertIsInstance(failed.exception.control, CancelReply)
-        self.assertEqual(failed.exception.control.commit.model_dump(), receipt())
+        control = failed.exception.control
+        assert isinstance(control, CancelReply) and control.commit is not None
+        self.assertEqual(control.commit.model_dump(), receipt())
         self.assertEqual(client.snapshot, 1)
         self.assertEqual(client._uncertain, set())
         self.assertEqual(len(client.sent), 2)
@@ -162,6 +166,7 @@ class RequestControls(unittest.TestCase):
         ])
         result = client.execute("one explicit candidate")
         self.assertEqual(result.status, "ok")
+        assert result.commit is not None
         self.assertEqual(result.commit.model_dump(), receipt())
         self.assertEqual(client.snapshot, 1)
         self.assertEqual(client._uncertain, set())
@@ -311,12 +316,12 @@ class RequestControls(unittest.TestCase):
             with self.subTest(parent=parent):
                 client = ControlledClient([])
                 with self.assertRaises(WireProtocolError):
-                    client.execute_at("candidate", "cell", parent)
+                    client.execute_at("candidate", "cell", cast(int, parent))
                 self.assertEqual(client.sent, [])
 
     def test_control_validation_rejects_invented_commit_or_force(self) -> None:
-        from pydantic import ValidationError
-        invalid = [
+        from pydantic import BaseModel, ValidationError
+        invalid: list[tuple[type[BaseModel], RawFrame]] = [
             (CancelReply, response("r1", status="cancelled", invalidated_owners=["unrelated"])),
             (CancelReply, response("r1", status="already_committed", snapshot="1")),
             (CommitStatusReply, response("r1", status="pending", commit=receipt())),
@@ -419,17 +424,18 @@ class RequestControls(unittest.TestCase):
         client = ControlledClient([response("r1", status="ok", found=True, name="P",
                                            type="selected product", details=metadata)])
         result = client.inspect("P", 1)
-        self.assertIsInstance(result, InspectOk)
+        assert isinstance(result, InspectOk)
         self.assertEqual(result.details, metadata)
         self.assertEqual([frame["op"] for frame in client.sent], ["inspect"])
         client.replies = cast(FrameReader, ReplyTrace([
             response("r2", status="ok", found=True, name="P", type="selected product",
                      details=metadata)]))
-        kernel = SimpleNamespace(worker=client, _init_error=None)
+        kernel = cast("NbDslKernel", SimpleNamespace(worker=client, _init_error=None))
         published = asyncio.run(handlers.do_inspect(kernel, "P", 1))
         self.assertEqual(published["metadata"], metadata)
-        self.assertEqual(published["data"]["application/vnd.cas.binding+json"], metadata)
-        self.assertTrue(published["data"]["text/plain"].startswith("P : selected product"))
+        data = cast(dict[str, Any], published["data"])
+        self.assertEqual(data["application/vnd.cas.binding+json"], metadata)
+        self.assertTrue(data["text/plain"].startswith("P : selected product"))
         self.assertEqual([frame["op"] for frame in client.sent], ["inspect", "inspect"])
 
     def test_native_mode_cannot_claim_a_language_realization_profile(self) -> None:
