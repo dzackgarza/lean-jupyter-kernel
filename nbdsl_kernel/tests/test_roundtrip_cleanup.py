@@ -23,6 +23,7 @@ def test_roundtrip_startup_failure_terminates_owned_worker(
         monkeypatch: pytest.MonkeyPatch) -> None:
     before = _worker_descendants()
     monkeypatch.setattr(roundtrip, "TIMEOUT", 0.01)
+    monkeypatch.setattr("sys.argv", ["roundtrip.py"])
 
     try:
         with pytest.raises(TimeoutError):
