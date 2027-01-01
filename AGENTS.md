@@ -11,40 +11,10 @@ of the active feature in `specs/` in document order.
 `.specify/feature.json` names the feature whose first unchecked task comes first
 in that execution order; set it with `jq` when that feature changes.
 
-<!-- agent-memory:start -->
-# Agent memory
+# Memory
 
-This repository uses the central agent memory vault at `/home/dzack/.agent-memory-vault`.
+Memories live in the shared memory database, not in files.
 
-Project memory key: `projects/github.com__dzackgarza__lean-jupyter-kernel/index`.
-
-Repository `.agents` and `.hermes` paths are symlinks to the same vault-owned project directory.
-
-Before changing architecture, search both project and global memory:
-
-```bash
-agent-memory search --scope both "<task or subsystem>"
-```
-
-Record durable repo-specific lessons with:
-
-```bash
-agent-memory add --scope project --type decision --title <title> --content <content>
-agent-memory add --scope project --type trap --title <title> --content <content>
-agent-memory add --scope project --type advice --title <title> --content <content>
-agent-memory add --scope project --type context --title <title> --content <content>
-agent-memory add --scope project --type reference --title <title> --content <content>
-```
-
-Plan work is card-backed. Create and update plan cards with `agent-memory plan add` and `agent-memory plan update`, not `agent-memory add --type plan`.
-
-Use `agent-memory retrieve <key>`, `agent-memory update <key>`, and `agent-memory delete <key>` for memory CRUD.
-
-The vault should be committed at all times. Treat staged or unstaged vault changes as an ephemeral error state. Before normal memory work resumes, load the bundled vault-maintenance skill with `agent-memory maintain skill vault-maintenance` and follow its referenced check, repair, and commit workflows.
-
-Move reusable lessons during maintenance with:
-
-```bash
-agent-memory maintain move <key> --to global/advice
-```
-<!-- agent-memory:end -->
+- Search before changing architecture: `memory search "<task or subsystem>"`. Read a hit with `memory show`.
+- Store a durable repo-specific lesson as a claim, finding or handoff:
+  `memory add KIND --title TITLE --repo OWNER/REPO`, with the text on stdin.
