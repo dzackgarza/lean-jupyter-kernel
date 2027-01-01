@@ -279,14 +279,37 @@ def _lean_queries(session: Session, *, registered: bool) -> None:
     assert not session.inspect("zzzNoSuchNameZzz", 0).get("found")
 
 
-def _recover(session: Session, committed: dict) -> None:
+def _worker_absent(session: Session, code: str, marker: str, mime: str) -> None:
+    """A lost worker answers the next cell as absent and nothing replaces it."""
+    session.kill_worker()
+    reply, outputs = session.run(code)
+    assert reply["status"] == "error" and "worker_absent" in reply["evalue"], reply
+    assert not _leaked(outputs, marker, mime), outputs
+    with pytest.raises(AssertionError, match="no live nbdsl_worker"):
+        session.worker_pid()
+
+
+def _lose_and_resubmit(session: Session, committed: dict) -> Session:
+    """Worker loss ends the session; only resubmitted cells bind names again."""
     for probe in (FAIL.probe, PARSE.probe, CANCEL.probe):
         assert session.run(probe)[0]["status"] == "error", probe
-    session.kill_worker()
-    assert _read(*session.run(OBS), OBS_CFG) == committed
-    _lean_queries(session, registered=True)
-    session.kill_worker()
-    assert _read(*session.run(OBS), OBS_CFG) == committed
+    for _ in range(2):
+        _worker_absent(session, OBS, "confG", MIME)
+        session.close()
+        session = Session("nbdsl")
+        try:
+            _setup(session, SETUP[:1])
+            assert session.run("#home confG")[0]["status"] == "error"
+            assert not observe(session)["present"]
+            _setup(session, SETUP[1:])
+            assert not observe(session)["present"]
+            assert session.run(REG)[0]["status"] == "ok"
+            assert observe(session) == committed
+            _lean_queries(session, registered=True)
+        except BaseException:
+            session.close()
+            raise
+    return session
 
 
 def test_nbdsl_journeys() -> None:
@@ -303,7 +326,7 @@ def test_nbdsl_journeys() -> None:
         _lean_queries(session, registered=True)
         _output(session, committed)
         _cancel(session, committed)
-        _recover(session, committed)
+        session = _lose_and_resubmit(session, committed)
     finally:
         session.close()
     # The fresh-kernel isolation check boots AFTER the journey worker is
@@ -319,7 +342,7 @@ def test_nbdsl_journeys() -> None:
 
 
 def test_casdsl_extension_boundaries() -> None:
-    """Extension plugin: session isolation, rich MIME, recovery, Sage assert."""
+    """Extension plugin: session isolation, rich MIME, worker loss, Sage assert."""
     env = os.environ.get("CONFORMANCE_CAS_DSL")
     if not env or not Path(env).expanduser().is_dir():
         pytest.skip("set CONFORMANCE_CAS_DSL to the qualified lean-cas-dsl checkout")
@@ -342,7 +365,11 @@ def test_casdsl_extension_boundaries() -> None:
         assert reply["status"] == "error"
         assert session.run("assert confLeak = 37")[0]["status"] == "error"
         assert _read(*session.run("confN.factor()"), cas_cfg) == committed
-        session.kill_worker()
+        _worker_absent(session, "confN.factor()", "360", cas_mime)
+        session.close()
+        session = Session("casdsl")
+        assert session.run("confN.factor()")[0]["status"] == "error"
+        assert session.run("let confN := 360 in ℤ")[0]["status"] == "ok"
         assert _read(*session.run("confN.factor()"), cas_cfg) == committed
         assert session.run("assert confN = 360")[0]["status"] == "ok"
         assert "CasDsl.Std.polyZ" in session.complete(

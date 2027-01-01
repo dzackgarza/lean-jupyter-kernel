@@ -1,7 +1,68 @@
 # Implementation Plan: Worker protocol 2 and the notebook client
 
+Use the recorder and reader supplied by QC000 T009. The [native build qualifications](https://github.com/dzackgarza/lean4/blob/68814bad22bbed9eaec1c31e5ca05108cb398334/specs/001-native-build-observations/historical-qualification.md) have separate callers. T003 takes Lean T009 for the immutable 4.32 archive. T004 and the historical T012/T014 use Lean T010 for 4.36. Native T008 retains the historical aggregate. Feature 002 T008 uses native T007 on the compiler accepted by CAS T172.
+
 **Branch**: none (work lands on `main`) | **Date**: 2026-11-25 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification `specs/001-worker-protocol-2/spec.md`
+
+## Current consumer and external ownership
+
+The source observations and lean-cas-dsl pins below are this feature's historical baseline,
+not assertions about current cas-dsl. Its generic worker requirements remain due.
+[Feature 002](../002-cas-public-session/plan.md) owns current CAS integration after cas-dsl
+T172 and selects the actual compatible tuple. External prerequisites are delivered by
+separate implementers in their owning repositories under owner-local decomposed tasks.
+The complete generic closure is T001/T003/T002/T005/T015/T006/T007/T008/T009/T010/
+T011/T013. Its frontier is T002/T006/T013/T015 with every predecessor, including
+T001 before source publication. The explicit constitution/task-order amendment
+permits current feature 002 T008 to consume this complete branch independently of
+historical T004/T012/T014 and P3 T016/T017; every original acceptance remains due.
+Feature 002 T008 precedes the CAS adapter in #31 T173 and T371. T372 supplies its exact release to feature 002 T001.
+
+Before their first actual setup/build/check, these generic tasks consume the
+published [AI feature 000 T001](https://github.com/dzackgarza/ai/blob/main/specs/000-feedback-loop/tasks.md)
+contract and [QC feature 000 T009](https://github.com/dzackgarza/ai-review-ci/blob/main/specs/000-feedback-loop/tasks.md)
+selected-core history route. T002 supplies its complete original test records by
+using that shared recorder/reader/publication interface at the actual Lean and
+Python boundaries. The normalized `records/timing/` output accompanies normal
+authorized publication; no second notebook recorder or CAS-dependent producer is added.
+
+## Notebook outcomes
+
+Each result has an [inspection and acceptance command](tasks.md). Keep the original source checks, contribution policies, private `just test-commit`, and private `just test-push` on the completed result. A focused case uses the prepared environment. The complete suites, records and existing time limits in [quickstart.md](quickstart.md) still apply.
+
+| Result | Tasks | Budget |
+| --- | --- | --- |
+| v1.1 Use an earlier Lean cell and inspect its declarations | T001, T003, T002, T005, T015, T006 | 17.5 h |
+| v1.2 Interrupt a notebook and restart without replaying cells | T007, T008, T009, T010, T011, T013 | 18 h |
+| v1.3 Use protocol 2 in the original KernelSession on Lean 4.36 | T004, T012, T014 | 10 h |
+| v1.4 Get Lean goals and edits in the right notebook cell | T016, T017 | 8 h |
+
+## Dependencies
+
+The [task definitions](plan.json) give the local dependencies. The first two outcomes supply the complete generic worker. They precede the historical consumer in the list because the current plugin and the original KernelSession use different compilers. T004, T012 and T014 together deliver the 4.36 consumer. T016 and T017 form the separate P3 language-server branch after T011 and ready higher-priority work. The [constitution](../../.specify/memory/constitution.md#work-order) governs exact-task assignments.
+
+| Task | Complete inputs |
+| --- | --- |
+| T001 | none |
+| T003 | T001; published QC009 and complete native Lean001 T009 4.32 release before archive checks |
+| T002 | T003 |
+| T004 | T002, T003; historical K:T352; complete native Lean001 T010 4.36 release |
+| T005 | T003 |
+| T015 | T005 |
+| T006 | T005, T015 |
+| T007 | T005 |
+| T008 | T007 |
+| T009 | T008 |
+| T010 | T009 |
+| T011 | T010 |
+| T012 | T004, T006, T011; historical K:T038, T085, T086, T090 |
+| T013 | T011 |
+| T014 | T012, T013, T015; entire first-fifteen closure |
+| T016 | T011; complete independent P3 branch |
+| T017 | T016 |
+
+Use the [matching source revisions](../002-cas-public-session/research.md#executable-compatible-historical-and-current-qualification) for every build. The [original checklist](https://github.com/dzackgarza/lean-jupyter-kernel/blob/1cfe03db149b414b3a9341595b66c9ef50dc9ebf/specs/001-worker-protocol-2/tasks.md) records the original files, controls and prior ordering. The [dependency graph](../002-cas-public-session/dependencies.dot) shows the current and historical consumers separately.
 
 ## Summary
 
@@ -11,9 +72,11 @@ cancels through one commit/cancel gate, reports drain and forced invalidation, p
 batches once, and never restarts or replays. Most of this exists in eight local commits that
 `origin` does not have. The plan lands them on `main`, closes the gaps against the
 specification, aligns the toolchain with lean-cas-dsl, and adds logs, timing records and a
-tier-1 commit gate. Ordinary Lean commands run in cells (FR-017). After the release that
-lean-cas-dsl locks, a separate JupyterLab channel gives Lean notebook cells the Lean language
-server (User Story 7, issue #20), outside the notebook unit and never on the CAS kernelspec.
+complete tier-1 development check. Local hooks use the shared staged/outgoing syntax
+commands; full product acceptance remains at CI and implementation milestones. Ordinary
+Lean commands run in cells (FR-017). The complete independent P3 T016/T017 branch,
+scheduled after T011 and ready higher-priority core/session work, gives Lean notebook
+cells the Lean language server (User Story 7, issue #20), outside the notebook unit and never on the CAS kernelspec.
 
 ## Technical Context
 
@@ -41,11 +104,11 @@ server (User Story 7, issue #20), outside the notebook unit and never on the CAS
 | J6 handshake | `errors.py` validates `ready` on the branch | Pass after T003 |
 | J7 display once | `cas_display.py` and `rendering.py` on the branch; T010 | Pass after T010 |
 | J8 typed wire | `protocol.py` typed models; roundtrip codec stays independent | Pass |
-| J9 toolchain | T004 | Pass after T004 |
+| J9 compatible source tuples | Historical T004/T012/T014 and current002 T008/T001; script/worker/client/consumer identities match | Each route needs its own complete acceptance |
 | E1, E4 tiers and cadence | T002 | Pass after T002 |
 | E3 lessons | T001 | Pass after T001 |
 | E6, E7 logs and timing | T002 (test runs), T011 (application log) | Pass after T011 |
-| Work order | No task waits: T004 consumes K:T352, and T012 consumes K:T038, K:T085, K:T086 and K:T090, which the workstream does first in lean-cas-dsl ([tasks](tasks.md#dependencies)) | Pass |
+| Work order | Explicit dependency amendment; complete twelve-task generic closure, full historical first-fifteen closure and independent T016→T017; separate external implementers | Required complete handoffs |
 
 ## Requirement to file map
 
@@ -66,7 +129,7 @@ server (User Story 7, issue #20), outside the notebook unit and never on the CAS
 | FR-013 display once | `nbdsl_kernel/nbdsl_kernel/cas_display.py`, `rendering.py`, `handlers.py` | Implemented (23e0728, c914cd1) | T010 tests the one-emission rule end to end |
 | FR-014 logs, timing | `nbdsl_kernel/tests/conftest.py` (new), `nbdsl_kernel/tests/roundtrip.py`, `worker/Worker.lean`, `worker/client.py`, `records/` (new) | Missing | T002, T011 |
 | FR-015 toolchain | `release.toml`, `worker/lean-toolchain`, `dsls/nbdsl/lean-toolchain`, `dsls/nbdsl/lakefile.lean`, both `lake-manifest.json`, `worker/` sources that the toolchain change breaks | Missing | T004 |
-| FR-016 tier-1 gate | `justfile` (`test-commit`, `test-push`, a new `test-tier1`), `docs/development.md` | Missing | T002 |
+| FR-016 focused tier and shared hooks | `justfile` (`test-commit`, `test-push`, a new `test-tier1`), `docs/development.md` | Missing | T002 |
 | FR-017 Lean commands in cells | `worker/Worker/Frontend.lean`, `worker/Worker.lean` (`execute`), `worker/Worker/NativeSession.lean` | Not established | T015 |
 | FR-018, FR-019 language-server channel | `jupyterlab_nbdsl/src/` (a new channel module and the infoview panel), `jupyterlab_nbdsl/package.json`, `jupyterlab_nbdsl/ui-tests/` (new) | Missing | T016, T017 |
 | FR-020 contribution lessons | `CONTRIBUTING.md` (new), `docs/development.md`, `AGENTS.md` | Missing | T001 |
@@ -109,11 +172,26 @@ lacks: 819849d "fix: elaborate trivia-only notebook cells as no-ops (#21)", whic
 | fb03325 | `test_native_v2.py`: raw-wire deadline independent of Lake discovery. lean-cas-dsl's kernel branch locks this commit |
 | c914cd1 | `Worker/NativeSession.lean` (the mathlib-free native plugin), transaction ownership, observation validation, `test_native_session.py` |
 
-Landing (T003): merge `origin/main` into the branch with a forward merge commit, resolve the
-conflicts in favour of protocol 2 and of the constitution, run the repository QC gate `just test`,
-and push the result to `main` as a fast-forward. T002 then adds the tier-1 gate on `main`, where
-the native plugin and its tier-1 client tests are present after the landing. No commit is rewritten, so fb03325 becomes reachable from
-`main` and the kernel lock resolves on GitHub.
+T003 integrates all eight commits and the trivia fix from 819849d in a forward merge. Resolve conflicts according to the constitution and the protocol. Replace the installed NbDsl and CAS replay checks with the complete loss and explicit fresh-session controls, preserving the immutable archive. Run `just test` on the merged candidate. Use this exact commit for T002 and the connected-cell and query work. When v1.1 reaches `main` by fast-forward, check both ancestry commands in T003 and verify that fb03325 resolves on GitHub for the original kernel lock.
+
+## Compatible qualification routes
+
+The [exact source route table](../002-cas-public-session/research.md#executable-compatible-historical-and-current-qualification)
+retains unchanged c1e8375/4c6feda 4.32 regression, full T004/T012/T014 4.36 qualification,
+and current generic/installed-CAS tuples. The script argument is the worker SHA;
+BASELINE is the consumer SHA; conformance comes from the script checkout.
+T003 reconciles archive CI and actual generic candidate checks, including the complete
+protocol-2 conformance migration before its first full gate. T005 preserves those tests
+when explicit-parent status changes; T009 preserves them when removing the forbidden
+replay API. T012 owns its
+matching historical candidate; feature 002 T008 later qualifies the current generic/native/NbDsl
+tuple; feature 002 T001 qualifies the actual current CAS pair after adapter publication.
+No incompatible route is silently substituted or skipped. Existing release
+projections and main-ancestry release behavior supply qualified historical 2.0.0
+and current source publication without a new registry. Historical K:T085 consumes
+notebook T003/T005, K:T086 consumes T003/T006 and K:T090 consumes T008 with its
+closure; those complete CAS results precede T012, independently of current generic
+publication. See the [fixed source controls](../002-cas-public-session/research.md#protocol-2-conformance-before-the-first-product-gate).
 
 ## Toolchain alignment
 
@@ -149,9 +227,7 @@ where the CAS is not needed. Tier 3 uses a real `KernelSession` of lean-cas-dsl.
 ## The Lean language server (User Story 7)
 
 Decision (research R10): the language server of issue #20 serves the Lean cells of the `nbdsl`
-kernelspec and of the native session through a JupyterLab channel and the upstream infoview. It
-is not part of the notebook unit of lean-cas-dsl, and its tasks T016 and T017 follow the release
-T014 that lean-cas-dsl locks. On `casdsl` the channel is off (FR-019).
+kernelspec and of the native session through a JupyterLab channel and the upstream infoview. T016 and T017 follow T011 and ready higher-priority core and session work. On `casdsl` the channel is off (FR-019).
 
 T016 is the spike: it runs the separating specimen of User Story 7 on two adapters and keeps the
 one that passes every step. Adapter A is the `jupyterlab-lsp` virtual document with the Lean

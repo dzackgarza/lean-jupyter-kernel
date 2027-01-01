@@ -2,49 +2,51 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import signal
 import subprocess
 import threading
-import time
 from collections.abc import Callable
 from contextlib import ExitStack, suppress
 from pathlib import Path
-from typing import IO
+from typing import IO, Literal
 
 import psutil
+from pydantic import ValidationError
 
-from ..protocol import (
-    COMPLETE_REPLY,
-    INSPECT_REPLY,
-    IS_COMPLETE_REPLY,
-    CompleteOk,
-    ExecuteReply,
-    InspectOk,
-    IsCompleteOk,
-    ReadyFrame,
-    WorkerError,
-)
-from .cache import SessionCacheMixin
+from ..protocol import SESSION_POLICY, WIRE_PROTOCOL, FrozenProfile, ReadyFrame
 from .errors import (
-    CANCEL_GRACE,
     READY_TIMEOUT,
-    REPLY_TIMEOUT,
     WorkerDied,
-    WorkerInterrupted,
+    WireProtocolError,
     check_wire_protocol,
 )
 from .frames import FrameReader, RawFrame, process_running
 from .resolve import find_worker_exe, lake_env
+from .requests import SessionRequests
 
 
-class WorkerClient(SessionCacheMixin):
-    """One persistent nbdsl_worker process plus its replay ledger."""
+# Worker.NativeSession owns this fixed, provider-free native command profile.
+_NATIVE_PROFILE = (
+    '{"execution":"native-command-state","format":"native-command-profile/1",'
+    '"id":"lean-native-command","provider_realizations":[]}'
+)
+
+
+class WorkerClient(SessionRequests):
+    """One negotiated process. Snapshots are scoped to its fresh nonce."""
 
     def __init__(self, project_root: str | Path,
                  prelude: str = "NbDsl.Notebook",
-                 on_stream: Callable[[str, str], None] | None = None) -> None:
+                 on_stream: Callable[[str, str], None] | None = None, *,
+                 session_mode: Literal["native", "language"] | None = None) -> None:
+        super().__init__()
+        mode = session_mode if session_mode is not None else os.environ.get("NBDSL_SESSION_MODE", "native")
+        if mode not in {"native", "language"}:
+            raise WireProtocolError("unavailable/incompatible_protocol: invalid configured session mode")
+        self._session_mode: Literal["native", "language"] = "native" if mode == "native" else "language"
         self.project_root = Path(project_root)
         self.prelude = prelude
         self.on_stream: Callable[[str, str], None] = \
@@ -58,16 +60,82 @@ class WorkerClient(SessionCacheMixin):
         #: Host PID of the worker process (equal to `self.proc.pid` except
         #: under Bubblewrap's PID namespace).
         self.worker_pid: int | None = None
-        self.snapshot = 0
-        # Committed (cell_id, code) pairs, for restart replay.
-        self.ledger: list[tuple[str, str]] = []
-        # Optional session cache dir (kernel-owned): committed state is saved
-        # as an olean after each REPL commit, keyed by the ledger, and loaded
-        # instead of replaying on restart. Validation = key match + load
-        # success; any failure is a cache miss and replay runs.
-        self.cache_dir: str | None = None
-        self._rid = 0
-        self._pending: dict[object, RawFrame] = {}
+        self._seen_nonces: set[str] = set()
+
+    @property
+    def session_mode(self) -> Literal["native", "language"]:
+        return self._session_mode
+
+    def require_session(self) -> None:
+        if not self.running():
+            raise WorkerDied("unavailable/worker_absent")
+        if not self._protocol_ok or self.worker_nonce is None or self.profile_sha256 is None:
+            raise WireProtocolError("unavailable/incompatible_protocol: no acknowledged session")
+
+    @staticmethod
+    def _configured_profile(env: dict[str, str], project_root: Path = Path.cwd(), *,
+                            session_mode: Literal["native", "language"] = "language") -> FrozenProfile:
+        """Normalize the configured availability sets, without selecting any operation."""
+        explicit = env.get("NBDSL_REALIZATION_PROFILE_SHA256")
+        if session_mode == "native":
+            native = hashlib.sha256(_NATIVE_PROFILE.encode("utf-8")).hexdigest()
+            if "CAS_REALIZATION_PROFILE" in env:
+                raise WireProtocolError("unavailable/incompatible_protocol: a CAS profile requires language mode")
+            if explicit is not None and explicit != native:
+                raise WireProtocolError("unavailable/incompatible_protocol: native profile mismatch")
+            if env.get("NBDSL_REALIZATION_PROFILE_ID", "lean-native-command") != "lean-native-command":
+                raise WireProtocolError("unavailable/incompatible_protocol: native profile identity mismatch")
+            return FrozenProfile(id="lean-native-command", sha256=native)
+        if session_mode != "language":
+            raise WireProtocolError("unavailable/incompatible_protocol: invalid configured session mode")
+        if explicit is not None:
+            if len(explicit) != 64 or any(c not in "0123456789abcdef" for c in explicit):
+                raise WireProtocolError("unavailable/incompatible_protocol: invalid configured profile hash")
+            identity = env.get("NBDSL_REALIZATION_PROFILE_ID")
+            if identity is None:
+                path = env.get("CAS_REALIZATION_PROFILE")
+                if path is None:
+                    identity = "all"
+                else:
+                    with (project_root / path).open(encoding="utf-8") as stream:
+                        identity = json.load(stream).get("id")
+            if not isinstance(identity, str) or not identity:
+                raise WireProtocolError("unavailable/incompatible_protocol: invalid configured profile identity")
+            return FrozenProfile(id=identity, sha256=explicit)
+        def compact(value: object) -> str:
+            return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        path = env.get("CAS_REALIZATION_PROFILE")
+        if path is None:
+            normalized = {"format": "cas-realization-profile/1", "id": "all",
+                          "default": "all", "rules": []}
+        else:
+            # The worker separately checks the complete profile against published declarations.
+            # This calculation only verifies the byte identity of its normalized configuration.
+            with (project_root / path).open(encoding="utf-8") as stream:
+                normalized = json.load(stream)
+            for rule in normalized["rules"]:
+                primitives = rule["primitive_registrations"]
+                if primitives["mode"] == "only":
+                    for entry in primitives["entries"]:
+                        if entry.get("preferredRoutes") == []:
+                            del entry["preferredRoutes"]
+                    primitives["entries"].sort(key=compact)
+                derivations = rule["derivations"]
+                if derivations["mode"] == "only":
+                    derivations["ids"].sort(key=compact)
+            normalized["rules"].sort(key=lambda rule: compact(rule["target"]))
+        normalized_identity = normalized.get("id")
+        if not isinstance(normalized_identity, str) or not normalized_identity:
+            raise WireProtocolError("unavailable/incompatible_protocol: invalid configured profile identity")
+        if env.get("NBDSL_REALIZATION_PROFILE_ID", normalized_identity) != normalized_identity:
+            raise WireProtocolError("unavailable/incompatible_protocol: configured profile identity mismatch")
+        return FrozenProfile(id=normalized_identity, sha256=hashlib.sha256(compact(normalized).encode()).hexdigest())
+
+    @staticmethod
+    def _expected_profile(env: dict[str, str], project_root: Path = Path.cwd(), *,
+                          session_mode: Literal["native", "language"] = "language") -> str:
+        """Retain the existing digest API while startup checks both frozen fields."""
+        return WorkerClient._configured_profile(env, project_root, session_mode=session_mode).sha256
 
     def _maybe_sandbox(self, cmd: list[str], worker_exe: Path) -> list[str]:
         """NBDSL_SANDBOX=1: run the worker under bubblewrap — project and
@@ -146,6 +214,7 @@ class WorkerClient(SessionCacheMixin):
                 and self._reply_pipe is None)
         worker_exe = self._worker_exe().resolve()
         env = lake_env(self.project_root)
+        expected_profile = self._configured_profile(env, self.project_root, session_mode=self.session_mode)
         with ExitStack() as cleanup:
             req_r_fd, req_w_fd = os.pipe()
             rep_r_fd, rep_w_fd = os.pipe()
@@ -158,6 +227,7 @@ class WorkerClient(SessionCacheMixin):
                 "--req-fd", str(req_r.fileno()),
                 "--rep-fd", str(rep_w.fileno()),
                 "--prelude-module", self.prelude,
+                "--session-mode", self.session_mode,
             ]
             proc = subprocess.Popen(
                 self._maybe_sandbox(cmd, worker_exe),
@@ -185,19 +255,32 @@ class WorkerClient(SessionCacheMixin):
                 thread.start()
 
             replies = FrameReader(rep_r.fileno())
-            ready = ReadyFrame.model_validate(
-                replies.read_frame(READY_TIMEOUT, proc.pid))
+            try:
+                ready = ReadyFrame.model_validate(replies.read_frame(READY_TIMEOUT, proc.pid))
+            except ValidationError as e:
+                raise WireProtocolError("unavailable/incompatible_protocol: malformed ready frame") from e
             if os.environ.get("NBDSL_SANDBOX") == "1":
                 host_worker_pid = self._host_worker_pid(proc)
-                ready = ReadyFrame.model_validate({
-                    **ready.model_dump(),
-                    "pid": host_worker_pid,
-                })
+                ready = ready.model_copy(update={"pid": host_worker_pid})
             elif ready.pid != proc.pid:
                 raise WorkerDied(
                     f"worker ready PID {ready.pid} does not match owned "
                     f"process {proc.pid}")
-            check_wire_protocol(ready)
+            check_wire_protocol(ready, expected_profile.sha256, expected_profile.id)
+            assert ready.worker_nonce is not None and ready.realization_profile is not None
+            if ready.worker_nonce in self._seen_nonces:
+                raise WireProtocolError("unavailable/incompatible_protocol: reused worker nonce")
+            hello: RawFrame = {"op": "hello", "protocol": WIRE_PROTOCOL,
+                               "worker_nonce": ready.worker_nonce,
+                               "session_policy": SESSION_POLICY}
+            self._write_to(req_w.fileno(), hello)
+            ack = replies.read_frame(READY_TIMEOUT, proc.pid)
+            if ack != {**hello, "status": "ok"}:
+                raise WireProtocolError("unavailable/incompatible_protocol: hello was not acknowledged")
+            self.worker_nonce = ready.worker_nonce
+            self.profile_sha256 = ready.realization_profile.sha256
+            self._seen_nonces.add(ready.worker_nonce)
+            self._reset_requests(acknowledged=True)
 
             self.proc = proc
             self._request_pipe = req_w
@@ -224,6 +307,9 @@ class WorkerClient(SessionCacheMixin):
         self._reply_pipe = None
         self.req_fd = None
         self.replies = None
+        self.worker_nonce = None
+        self.profile_sha256 = None
+        self._reset_requests(acknowledged=False)
 
     def kill(self) -> None:
         if self.proc is not None:
@@ -252,7 +338,7 @@ class WorkerClient(SessionCacheMixin):
         if self._reply_pipe is not None:
             self._reply_pipe.close()
             self._reply_pipe = None
-        self.replies = None
+        self._close_channels()
 
     def running(self) -> bool:
         """Whether the owned worker process is still live."""
@@ -264,117 +350,27 @@ class WorkerClient(SessionCacheMixin):
         )
 
     def restart_and_replay(self) -> int:
-        """Fresh worker, then the session cache if it matches the ledger,
-        else source replay. Returns cell count replayed, or -1 on a cache
-        restore (the ledger is kept — it still describes the state)."""
-        self.kill()
-        self.start()
-        if self._try_restore_session():
-            return -1
-        # A timed-out cache load leaves the worker busy in `load_session`.
-        # Replace it before sending source-replay requests to the main loop.
-        if not self.running():
-            self.start()
-        # The ledger is the canonical record of committed state, so a failed
-        # replay must not consume it: a worker that dies mid-replay would
-        # otherwise truncate it permanently, and the NEXT restart would replay
-        # the stump and report success over a half-empty environment. Cleared
-        # only so execute() can rebuild it, restored on any failure.
-        ledger, self.ledger = self.ledger, []
+        raise WireProtocolError("cas_no_replay forbids restoring a previous session")
+
+    @staticmethod
+    def _write_to(fd: int, obj: RawFrame) -> None:
+        payload = json.dumps(obj, ensure_ascii=False).encode()
+        frame = memoryview(str(len(payload)).encode() + bytes([10]) + payload)
         try:
-            for cell_id, code in ledger:
-                rep = self.execute(code, cell_id=cell_id)
-                if rep.status != "ok":
-                    raise WorkerDied(
-                        f"replay diverged on {cell_id}: {rep.first_error()}")
-        except BaseException:
-            self.ledger = ledger
-            raise
-        return len(ledger)
+            while frame:
+                count = os.write(fd, frame)
+                if count == 0:
+                    raise WorkerDied("unavailable/connection_lost_after_send")
+                frame = frame[count:]
+        except OSError as e:
+            raise WorkerDied(f"unavailable/connection_lost_after_send: {e}") from e
 
     def _write_frame(self, obj: RawFrame) -> None:
-        if self.req_fd is None:
-            raise WorkerDied("no request channel (worker not started)")
-        payload = json.dumps(obj).encode()
-        try:
-            os.write(self.req_fd, str(len(payload)).encode() + b"\n" + payload)
-        except OSError as e:
-            raise WorkerDied(f"cannot write to worker: {e}") from e
-
-    def _request(self, op: str, payload: RawFrame,
-                 timeout: float = REPLY_TIMEOUT) -> RawFrame:
-        """Transport: one framed request, one raw reply. Typed wrappers below
-        are the owned API; raw dicts do not leave this class."""
-        self._rid += 1
-        rid = f"r{self._rid}"
-        self._write_frame({"op": op, "request_id": rid, **payload})
-        try:
-            return self._await(rid, timeout)
-        except KeyboardInterrupt:
-            # Jupyter interrupt: ask the worker to cancel the in-flight
-            # request; if elaboration doesn't reach a cancellation checkpoint
-            # within the grace window, kill the worker (the caller restarts
-            # and replays on the next execute).
-            try:
-                self._write_frame({"op": "cancel", "request_id": rid})
-                return self._await(rid, CANCEL_GRACE)
-            except (TimeoutError, KeyboardInterrupt, WorkerDied):
-                self.kill()
-                raise WorkerInterrupted(
-                    "interrupted: worker killed (did not cancel in time)"
-                ) from None
-
-    def _await(self, rid: str, timeout: float) -> RawFrame:
-        if rid in self._pending:
-            return self._pending.pop(rid)
-        assert self.replies is not None  # invariant: requests follow start()
-        deadline = time.monotonic() + timeout
-        while True:
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise TimeoutError("timed out waiting for worker reply")
-            assert self.worker_pid is not None
-            rep = self.replies.read_frame(remaining, self.worker_pid)
-            if rep.get("request_id") == rid:
-                return rep
-            # out-of-order reply: stash it
-            self._pending[rep.get("request_id")] = rep
-
-    def execute(self, code: str, cell_id: str = "cell") -> ExecuteReply:
-        """REPL-order execute: parent is the client's current snapshot and
-        the committed cell joins the replay ledger."""
-        rep = ExecuteReply.model_validate(self._request(
-            "execute", {"code": code, "cell_id": cell_id,
-                        "parent_snapshot": self.snapshot}))
-        if rep.status == "ok":
-            self.snapshot = rep.snapshot
-            self.ledger.append((cell_id, code))
-        return rep
-
-    def execute_at(self, code: str, cell_id: str, parent: int) -> ExecuteReply:
-        """Document-order execute against an explicit parent snapshot.
-        Not ledgered: document mode recovers by prefix revalidation."""
-        rep = ExecuteReply.model_validate(self._request(
-            "execute", {"code": code, "cell_id": cell_id,
-                        "parent_snapshot": parent}))
-        if rep.status == "ok":
-            self.snapshot = rep.snapshot
-        return rep
-
-    def complete(self, code: str, cursor: int) -> CompleteOk | WorkerError:
-        return COMPLETE_REPLY.validate_python(self._request(
-            "complete", {"code": code, "cursor": cursor}, timeout=30))
-
-    def inspect(self, code: str, cursor: int) -> InspectOk | WorkerError:
-        return INSPECT_REPLY.validate_python(self._request(
-            "inspect", {"code": code, "cursor": cursor}, timeout=30))
-
-    def is_complete(self, code: str) -> IsCompleteOk | WorkerError:
-        return IS_COMPLETE_REPLY.validate_python(self._request(
-            "is_complete", {"code": code}, timeout=30))
+        self.require_session()
+        assert self.req_fd is not None
+        self._write_to(self.req_fd, obj)
 
     def restart_fresh(self) -> None:
-        """Fresh worker with no replay (document mode rebuilds on demand)."""
+        """An explicit new session has no relationship to the previous snapshot IDs."""
         self.kill()
-        self.ledger = []
         self.start()

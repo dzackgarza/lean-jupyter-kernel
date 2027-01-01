@@ -63,6 +63,8 @@ private partial def loop (ictx : Parser.InputContext)
     (cancelTk? : Option IO.CancelToken)
     (pstate : Parser.ModuleParserState) (cmdState : Command.State)
     : IO Command.State := do
+  if cmdState.messages.hasErrors || (← cancelTk?.mapM (·.isSet)).getD false then
+    return cmdState
   let scope := cmdState.scopes.head!
   let pmctx : Parser.ParserModuleContext :=
     { env := cmdState.env, options := scope.opts,
@@ -70,6 +72,7 @@ private partial def loop (ictx : Parser.InputContext)
   let (cmd, ps, messages) :=
     parseCellCommand ictx pmctx pstate cmdState.messages
   let cmdState := { cmdState with messages := messages }
+  if messages.hasErrors then return cmdState
   if Parser.isTerminalCommand cmd then
     if cmd.isOfKind ``Parser.Command.eoi then
       return cmdState
@@ -146,33 +149,76 @@ where
       endPos? := stx.getTailPos?.map ictx.fileMap.toPosition
       goal }
 
-/--
-Parse (without elaborating) to classify a cell for Jupyter's `is_complete`:
-`"complete"` when Lean's parser accepts every command, `"incomplete"` when
-the only failure is at end of input (an unclosed construct), `"invalid"` on a
-definite syntax error. Python never guesses at Lean syntax.
--/
-partial def classifyInput (parent : Command.State) (code : String) : String :=
-  let ictx := Parser.mkInputContext code "<is_complete>"
-  let endPos := ictx.fileMap.toPosition ⟨code.utf8ByteSize⟩
-  go ictx endPos {} { parent with messages := {} }
+/-- Native tokenization reads only token data, never category parsers. It handles
+Lean's character/raw/string literals, escaped identifiers and nested comments. -/
+private partial def lexicalState (nativeEnvironment environment : Environment)
+    (code : String) : String × Bool := Id.run do
+  let input := Parser.mkInputContext code "<syntax-observation>"
+  let context : Parser.ParserModuleContext := { env := environment, options := {} }
+  let tokens := Parser.getTokenTable environment
+  let nativeTokens := Parser.getTokenTable nativeEnvironment
+  let initial := Parser.whitespace.run input context tokens
+    { cache := Parser.initCacheForInput input.inputString }
+  if initial.hasError then
+    return (if input.atEnd initial.pos then "incomplete" else "invalid", false)
+  return visit input context tokens nativeTokens initial [] false false
 where
-  go (ictx : Parser.InputContext) (endPos : Position)
-      (pstate : Parser.ModuleParserState) (cmdState : Command.State) : String :=
-    let scope := cmdState.scopes.head!
-    let pmctx : Parser.ParserModuleContext :=
-      { env := cmdState.env, options := scope.opts,
-        currNamespace := scope.currNamespace, openDecls := scope.openDecls }
-    let (cmd, ps, messages) :=
-      parseCellCommand ictx pmctx pstate cmdState.messages
-    let errs := messages.toList.filter (·.severity matches .error)
-    if errs.isEmpty then
-      if Parser.isTerminalCommand cmd then "complete"
-      else go ictx endPos ps { cmdState with messages := messages }
-    else if errs.all fun m => m.pos.line == endPos.line && m.pos.column == endPos.column then
+  visit (input : Parser.InputContext) (context : Parser.ParserModuleContext)
+      (tokens nativeTokens : Parser.TokenTable) (state : Parser.ParserState)
+      (closing : List String) (seen extended : Bool) : String × Bool := Id.run do
+    if input.atEnd state.pos then
+      return (if !closing.isEmpty then "incomplete" else if seen then "unknown" else "complete",
+        extended)
+    let next := (Parser.tokenFn []).run input context tokens state
+    if next.hasError then
+      return (if input.atEnd next.pos then "incomplete" else "invalid", extended)
+    if next.pos == state.pos then return ("unknown", extended)
+    let mut closing := closing
+    let mut extended := extended
+    if let .atom _ token := next.stxStack.back then
+      extended := extended || (nativeTokens.find? token).isNone
+      match token with
+      | "(" => closing := ")" :: closing
+      | "[" => closing := "]" :: closing
+      | "{" => closing := "}" :: closing
+      | "⟨" => closing := "⟩" :: closing
+      | "⦃" => closing := "⦄" :: closing
+      | ")" | "]" | "}" | "⟩" | "⦄" =>
+          let expected :: rest := closing | return ("invalid", extended)
+          if token != expected then return ("invalid", extended)
+          closing := rest
+      | _ => pure ()
+    return visit input context tokens nativeTokens next closing true extended
+
+/-- The native grammar Environment is captured before importing the selected prelude.
+Only its immutable Lean parser tables are consulted. Current/user syntax contributes
+plain token data; forms requiring those extensions stay unknown without calling them. -/
+partial def classifyInput (nativeEnvironment environment : Environment) (code : String) : String :=
+  let (lexical, extended) := lexicalState nativeEnvironment environment code
+  if lexical != "unknown" then lexical
+  else if extended then "unknown"
+  else
+    let input := Parser.mkInputContext code "<syntax-observation>"
+    let endPos := input.fileMap.toPosition ⟨code.utf8ByteSize⟩
+    go input endPos nativeEnvironment {}
+where
+  go (input : Parser.InputContext) (endPos : Position) (nativeEnvironment : Environment)
+      (state : Parser.ModuleParserState) : String :=
+    let context : Parser.ParserModuleContext := { env := nativeEnvironment, options := {} }
+    let (command, next, messages) := Parser.parseCommand input context state {}
+    let errors := messages.toList.filter (·.severity matches .error)
+    if errors.isEmpty then
+      if Parser.isTerminalCommand command then "complete"
+      else go input endPos nativeEnvironment next
+    else if errors.all fun message => message.pos == endPos then
       "incomplete"
     else
-      "invalid"
+      -- An unknown command cannot establish its grammar by running the prelude's
+      -- parser extension. Native commands with an internal syntax error remain invalid.
+      let leading := Parser.whitespace.run input context (Parser.getTokenTable nativeEnvironment)
+        { pos := state.pos, cache := Parser.initCacheForInput input.inputString }
+      let start := input.fileMap.toPosition leading.pos
+      if errors.any (·.pos == start) then "unknown" else "invalid"
 
 /-- Byte position of a code-point offset (protocol cursors are code points). -/
 def codepointPos (s : String) (cp : Nat) : String.Pos.Raw := Id.run do

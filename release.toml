@@ -11,9 +11,9 @@ schema = 1
 version = "1.1.0"
 
 [toolchain]
-lean = "leanprover/lean4:v4.32.0"
-mathlib = "v4.32.0"
+lean = "leanprover/lean4:v4.38.0-rc2"
+mathlib = "61e98f632101feebd747533ec2eaa116c1c7bd25"
 # Resolved Mathlib commit lives in lake-manifest.json via `lake update`.
 
 [compat]
-wire_protocol = 1
+wire_protocol = 2
